@@ -155,6 +155,7 @@ public sealed class PetCareSystem : MonoBehaviour
             return true;
         }
 
+        pet.growth += definition.GrowthPerCareAction;
         NotifyStateChanged(pet);
 
         Debug.Log(
@@ -198,6 +199,7 @@ public sealed class PetCareSystem : MonoBehaviour
             return true;
         }
 
+        pet.growth += definition.GrowthPerCareAction;
         NotifyStateChanged(pet);
 
         Debug.Log(
@@ -266,6 +268,7 @@ public sealed class PetCareSystem : MonoBehaviour
             return false;
         }
 
+        pet.growth += definition.GrowthPerCareAction;
         NotifyStateChanged(pet);
 
         Debug.Log(

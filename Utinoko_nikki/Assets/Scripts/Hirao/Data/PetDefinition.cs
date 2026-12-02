@@ -31,6 +31,10 @@ namespace AquaGarden.Data
         [SerializeField, Min(0f)] private float initialHunger = 100f;
         [SerializeField, Min(0f)] private float hungerDecayPerGameSecond = 0f;
         [SerializeField, Min(0f)] private float growthPerCareAction = 1f;
+        [Tooltip("成長値がこの値に達すると里親が見つかり、次のペットを選べる。")]
+        [SerializeField, Min(1f)] private float graduationGrowth = 100f;
+        [Tooltip("サーバーの animals.id。0 の場合はサーバーに登録しない。")]
+        [SerializeField, Min(0)] private int serverAnimalId = 0;
         [SerializeField] private bool usesHunger = true;
         [SerializeField] private bool usesAffection = true;
 
@@ -48,6 +52,8 @@ namespace AquaGarden.Data
         public float InitialHunger => Mathf.Clamp(initialHunger, 0f, 100f);
         public float HungerDecayPerGameSecond => hungerDecayPerGameSecond;
         public float GrowthPerCareAction => growthPerCareAction;
+        public int ServerAnimalId => serverAnimalId;
+        public float GraduationGrowth => Mathf.Max(1f, graduationGrowth);
         public bool UsesHunger => usesHunger;
         public bool UsesAffection => usesAffection;
 

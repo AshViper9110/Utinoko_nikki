@@ -2468,11 +2468,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   petDefinitions:
   - {fileID: 11400000, guid: 47c9d03d6a5b9834da66253b4e29e9c0, type: 2}
+  - {fileID: 11400000, guid: b0e7a8322ac74620995175097eec3e97, type: 2}
+  - {fileID: 11400000, guid: 35ec7206d0474d3a9a3883f353ec9f26, type: 2}
   petRegistry: {fileID: 387178705}
   saveManager: {fileID: 2128728450}
   initialPetTypeId: cat
   initialPetName: "\u306B\u3083\u3093\u3053\u304A\u304A\u304A\u304A"
   loadSaveOnStart: 1
+  autoCreateInitialPet: 0
+  petCareSystem: {fileID: 0}
+  useServerBackend: 1
 --- !u!1 &641502711
 GameObject:
   m_ObjectHideFlags: 0
@@ -2987,6 +2992,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   baseUrl: http://localhost/api
   timeoutSeconds: 15
+  logTraffic: 1
 --- !u!1 &774814630
 GameObject:
   m_ObjectHideFlags: 0
@@ -3962,6 +3968,56 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &900000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 900000002}
+  - component: {fileID: 900000003}
+  m_Layer: 0
+  m_Name: TestIdentity
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &900000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 900000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1513795580}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &900000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 900000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c3a91e5b2d84f6a9e10d5b8a4c2f7e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  elderUserId: 1
+  elderName: "\u5C71\u7530\u592A\u90CE"
+  elderFirebaseUid: firebase_test_uid_001
+  familyUserId: 11
+  startFromNewGame: 1
+  allowSaving: 1
 --- !u!1 &913628978
 GameObject:
   m_ObjectHideFlags: 0
@@ -7401,6 +7457,7 @@ Transform:
   - {fileID: 767700672}
   - {fileID: 2052697481}
   - {fileID: 407844766}
+  - {fileID: 900000002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1519445331

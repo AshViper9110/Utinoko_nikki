@@ -15,6 +15,8 @@ namespace AquaGarden.Data
         public float growth;
         public double ageGameSeconds;
         public long createdUtcTicks;
+        /// <summary>サーバー(user_pets.id)に登録済みなら、そのID。未登録は0。</summary>
+        public int serverPetId;
 
         public static PetInstanceData Create(PetDefinition definition, string name = null)
         {
