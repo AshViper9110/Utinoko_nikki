@@ -167,13 +167,34 @@
                 <th>名前</th>
                 <td>{{ $elderUser->name }}</td>
             </tr>
-
-            <tr>
-                <th>Firebase UID</th>
-                <td>{{ $elderUser->firebase_uid }}</td>
-            </tr>
             </tbody>
         </table>
+
+        <h2>紐付いている家族ユーザー</h2>
+
+        @if ($familyLinks->isEmpty())
+            <p>紐付いている家族ユーザーはいません。</p>
+        @else
+            <table class="detail-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>名前</th>
+                    <th>関係性</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                @foreach ($familyLinks as $family)
+                    <tr>
+                        <td>{{ $family->id }}</td>
+                        <td>{{ $family->name }}</td>
+                        <td>{{ $family->relationship }}</td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        @endif
 
         <a href="{{ route('admin.elder-users.index') }}"
            class="back-link">

@@ -43,11 +43,11 @@ class AdminElderUserController extends Controller
     // 高齢者ユーザー詳細
     public function show($id)
     {
-        // 管理者ログイン確認
         if (!session()->has('admin_user_id')) {
             return redirect()->route('admin.login');
         }
 
+        // 高齢者ユーザー情報
         $elderUser = DB::table('elder_users')
             ->select('id', 'name', 'firebase_uid')
             ->where('id', $id)
@@ -57,6 +57,27 @@ class AdminElderUserController extends Controller
             abort(404);
         }
 
-        return view('admin.elder-users.show', compact('elderUser'));
+        // 紐付いている家族ユーザー情報と関係性
+        $familyLinks = DB::table('family_links')
+            ->join(
+                'family_users',
+                'family_links.family_user_id',
+                '=',
+                'family_users.id'
+            )
+            ->select(
+                'family_users.id',
+                'family_users.name',
+                'family_users.firebase_uid',
+                'family_links.relationship'
+            )
+            ->where('family_links.elder_user_id', $id)
+            ->orderBy('family_users.id')
+            ->get();
+
+        return view('admin.elder-users.show', compact(
+            'elderUser',
+            'familyLinks'
+        ));
     }
 }
