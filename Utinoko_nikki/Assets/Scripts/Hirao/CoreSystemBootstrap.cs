@@ -28,6 +28,26 @@ namespace AquaGarden
         [Tooltip("ON: sends pet registration / adoption to the Laravel API. GameApiClient base URL must be set.")]
         [SerializeField] private bool useServerBackend = false;
 
+        // Show pet selection only after the loading screen has closed
+        private System.Collections.IEnumerator InitializeAfterLoading(
+            Presentation.PetLifecycleController lifecycle,
+            PetCareSystem care)
+        {
+            LoadingScreenController loading =
+                FindFirstObjectByType<LoadingScreenController>();
+
+            if (loading != null)
+            {
+                // Without a pet nothing else reports completion
+                loading.NotifyInitializationCompleted();
+
+                while (loading != null && loading.isActiveAndEnabled)
+                    yield return null;
+            }
+
+            lifecycle.Initialize(petRegistry, saveManager, care, petDefinitions);
+        }
+
         private void Start()
         {
             if (petRegistry == null)
@@ -44,6 +64,12 @@ namespace AquaGarden
             if (loadSaveOnStart && TestIdentity.ShouldLoadSave() && saveManager != null)
             {
                 saveManager.LoadNow();
+            }
+
+            if (DailyCareManager.ReceivePendingRewards(FindFirstObjectByType<InventoryManager>())
+                && saveManager != null)
+            {
+                saveManager.SaveNow();
             }
 
             // ペットがいなければ初期ペットを生成
@@ -99,7 +125,7 @@ namespace AquaGarden
                     .AddComponent<Presentation.PetLifecycleController>();
             }
 
-            lifecycle.Initialize(petRegistry, saveManager, care, petDefinitions);
+            StartCoroutine(InitializeAfterLoading(lifecycle, care));
 
             if (Debug.isDebugBuild &&
                 FindFirstObjectByType<Presentation.DebugCheatPanel>() == null)

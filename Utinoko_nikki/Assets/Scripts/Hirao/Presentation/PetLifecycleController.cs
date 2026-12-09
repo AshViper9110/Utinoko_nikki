@@ -12,7 +12,7 @@ namespace AquaGarden.Presentation
 {
     /// <summary>
     /// ペットのライフサイクルを管理する。
-    ///   ペット選択 → 名前入力 → 飼育 → 成長値が目標に到達 → 里親が見つかる → 次のペット選択
+    ///   ペット選択 → 名前入力 → 飼育 → 任意のタイミングでメニューから里親に出す → 次のペット選択
     /// 画面はコードで生成するので、シーン側の配置は不要。
     /// </summary>
     public sealed class PetLifecycleController : MonoBehaviour
@@ -99,13 +99,6 @@ namespace AquaGarden.Presentation
             {
                 // ペット未登録のときは、タスクを出さずに登録へ進む
                 ShowSelection();
-                return;
-            }
-
-            if (registry.TryGetDefinition(pet.petTypeId, out PetDefinition def) &&
-                pet.growth >= def.GraduationGrowth)
-            {
-                ShowAdoption(pet, def);
             }
         }
 
@@ -250,6 +243,30 @@ namespace AquaGarden.Presentation
         }
 
         // ------------------------------------------------------------ 里親
+
+        /// <summary>メニューから呼ぶ。確認してから、いまのペットを里親に出す。</summary>
+        public void RequestAdoption()
+        {
+            PetInstanceData pet = registry != null ? registry.CurrentPet : null;
+            if (pet == null || IsModalOpen ||
+                !registry.TryGetDefinition(pet.petTypeId, out PetDefinition def))
+                return;
+
+            Transform card = OpenScreen("PetAdoptionConfirmScreen");
+            string name = string.IsNullOrWhiteSpace(pet.petName) ? def.DisplayName : pet.petName;
+
+            RuntimeUi.Text(card, name + "を里親に出しますか？", 44f, Ink);
+
+            Image icon = RuntimeUi.Icon(card, GetIcon(def));
+            RuntimeUi.Layout(icon.gameObject, 240f);
+
+            RuntimeUi.Text(card, "里親に出すと、もう戻ってきません。", 30f, Quiet);
+
+            RuntimeUi.Layout(RuntimeUi.Rect(card, "Spacer").gameObject, flexibleHeight: 1f);
+
+            RuntimeUi.Button(card, "里親に出す", Accent, 100f, () => ShowAdoption(pet, def));
+            RuntimeUi.Button(card, "やめる", Quiet, 80f, CloseScreen);
+        }
 
         private void ShowAdoption(PetInstanceData pet, PetDefinition def)
         {

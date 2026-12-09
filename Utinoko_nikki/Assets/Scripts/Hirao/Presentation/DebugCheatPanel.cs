@@ -55,7 +55,7 @@ namespace AquaGarden.Presentation
 
             GUILayout.Label($"{pet.petName} ({pet.petTypeId})");
             GUILayout.Label($"growth {pet.growth:F1} / {goal:F0}");
-            GUILayout.Label($"hunger {pet.hunger:F0}  affection {pet.affection:F0}");
+            GUILayout.Label($"hunger {pet.hunger:F0}  affection Lv{pet.affectionLevel} {pet.affection:F0}");
             GUILayout.Label($"serverPetId {pet.serverPetId}  elderId {TestIdentity.ResolveElderUserId()}");
 
             GUILayout.BeginHorizontal();
@@ -76,7 +76,7 @@ namespace AquaGarden.Presentation
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Hunger 0")) SetStat(pet, 0f, pet.affection);
             if (GUILayout.Button("Hunger 100")) SetStat(pet, 100f, pet.affection);
-            if (GUILayout.Button("Affection 100")) SetStat(pet, pet.hunger, 100f);
+            if (GUILayout.Button("Affection +50")) { pet.AddAffection(50f); registry.NotifyChanged(); }
             GUILayout.EndHorizontal();
 
             if (GUILayout.Button("Complete daily task") && DailyCareManager.Instance != null)

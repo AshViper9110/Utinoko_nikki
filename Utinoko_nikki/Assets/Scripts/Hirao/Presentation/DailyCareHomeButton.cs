@@ -6,7 +6,7 @@ namespace AquaGarden.Presentation
 {
     /// <summary>
     /// タスク用シーン（DailyCareCompleteButton があるシーン）に「ホーム」ボタンを足す。
-    /// 報酬は受け取らず、飼育画面へそのまま戻る。
+    /// 報酬は受け取らず、メニューへ戻る。
     /// </summary>
     internal static class DailyCareHomeButton
     {
@@ -51,11 +51,8 @@ namespace AquaGarden.Presentation
 
         private static void GoHome()
         {
-            // 報酬なしで戻る。今回の起動中は、飼育画面でタスクを再表示しない
-            DailyCarePanelController.SkippedThisSession = true;
-
-            SceneManager.LoadScene(
-                PlayerPrefs.GetString("AquariumSceneName", "AquaGardenScene"));
+            // 報酬なしでメニューへ戻る
+            SceneManager.LoadScene(MenuSceneController.SceneName);
         }
     }
 }
