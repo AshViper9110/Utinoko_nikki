@@ -14,6 +14,12 @@ class AnimalsSeeder extends Seeder
             [
                 'name' => 'トイプードル',
             ],
+            [
+                'name' => 'ねこ',
+            ],
+            [
+                'name' => '柴犬',
+            ],
         ]);
     }
 }

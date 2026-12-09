@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72d2ab40b9227244397d32bc37fb40bb, type: 3}
+  m_Name: Pet_ToyPoodle
+  m_EditorClassIdentifier: 
+  typeId: toypoodle
+  displayName: "\u30C8\u30A4\u30D7\u30FC\u30C9\u30EB"
+  defaultHabitat: 1
+  movementType: 4
+  icon: {fileID: -4562325779496667651, guid: e067022a1ad0448aa1d2441f57e172e3, type: 3}
+  sittingPoses:
+  - {fileID: -4562325779496667651, guid: e067022a1ad0448aa1d2441f57e172e3, type: 3}
+  - {fileID: -2589715960127965295, guid: e067022a1ad0448aa1d2441f57e172e3, type: 3}
+  - {fileID: 614432105795939893, guid: e067022a1ad0448aa1d2441f57e172e3, type: 3}
+  walkFrames:
+  - {fileID: -4177074558705834387, guid: e067022a1ad0448aa1d2441f57e172e3, type: 3}
+  - {fileID: -250829206791960150, guid: e067022a1ad0448aa1d2441f57e172e3, type: 3}
+  smileSprite: {fileID: 206999777933191420, guid: e067022a1ad0448aa1d2441f57e172e3, type: 3}
+  groomingSprite: {fileID: 1707095311535334926, guid: e067022a1ad0448aa1d2441f57e172e3, type: 3}
+  crouchSprite: {fileID: 2632198821505146658, guid: e067022a1ad0448aa1d2441f57e172e3, type: 3}
+  sleepSprite: {fileID: -4169367936129494731, guid: e067022a1ad0448aa1d2441f57e172e3, type: 3}
+  initialHunger: 100
+  hungerDecayPerGameSecond: 0
+  growthPerCareAction: 1
+  serverAnimalId: 1
+  usesHunger: 1
+  usesAffection: 1

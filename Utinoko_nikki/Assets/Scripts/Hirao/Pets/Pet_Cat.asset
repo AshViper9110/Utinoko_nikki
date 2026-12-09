@@ -31,5 +31,6 @@ MonoBehaviour:
   initialHunger: 100
   hungerDecayPerGameSecond: 0
   growthPerCareAction: 1
+  serverAnimalId: 2
   usesHunger: 1
   usesAffection: 1

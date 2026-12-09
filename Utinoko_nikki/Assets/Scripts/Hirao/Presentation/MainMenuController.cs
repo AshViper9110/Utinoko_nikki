@@ -120,23 +120,24 @@ namespace AquaGarden.Presentation
             OpenMenu();
         }
 
-        // セーブ
-        public void SaveGame()
+        // Rehome the current pet (asks for confirmation)
+        public void RequestAdoption()
         {
-            if (saveManager == null)
+            PetLifecycleController lifecycle =
+                FindFirstObjectByType<PetLifecycleController>();
+            if (lifecycle == null)
             {
-                Debug.LogError(
-                    "SaveManager が見つかりません。",
-                    this);
+                Debug.LogError("PetLifecycleController not found.", this);
                 return;
             }
 
-            if (saveManager.SaveNow())
-                Debug.Log("セーブしました。", this);
-            else
-                Debug.LogError(
-                    "セーブに失敗しました: " + saveManager.LastError,
-                    this);
+            CloseMenu();
+            // Also restores the menu open button hidden by OpenSettings
+            SettingsPanelController settings =
+                FindFirstObjectByType<SettingsPanelController>();
+            if (settings != null)
+                settings.CloseSettings();
+            lifecycle.RequestAdoption();
         }
 
         // タイトルへ戻る確認画面を開く

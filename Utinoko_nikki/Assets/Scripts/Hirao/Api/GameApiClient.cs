@@ -16,6 +16,10 @@ namespace AquaGarden.Api
         [SerializeField, Min(1)]
         private int timeoutSeconds = 15;
 
+        [Header("Debug")]
+        [Tooltip("Log every request / response (debug builds and editor only).")]
+        [SerializeField] private bool logTraffic = true;
+
         public string BaseUrl => baseUrl.TrimEnd('/');
 
         public void Get(
@@ -102,6 +106,14 @@ namespace AquaGarden.Api
                 request.SetRequestHeader(
                     "Accept", "application/json");
 
+                if (logTraffic && Debug.isDebugBuild)
+                {
+                    Debug.Log("[API] -> " + method + " " + url +
+                        (string.IsNullOrEmpty(jsonBody) ? "" : "\n" + jsonBody), this);
+                }
+
+                float startedAt = Time.realtimeSinceStartup;
+
                 yield return request.SendWebRequest();
 
                 long statusCode = request.responseCode;
@@ -111,6 +123,14 @@ namespace AquaGarden.Api
 
                 bool success =
                     request.result == UnityWebRequest.Result.Success;
+
+                if (logTraffic && Debug.isDebugBuild)
+                {
+                    Debug.Log("[API] <- " + (success ? "OK " : "NG ") + statusCode + " " +
+                        method + " " + url + " (" +
+                        ((Time.realtimeSinceStartup - startedAt) * 1000f).ToString("F0") + "ms)\n" +
+                        responseBody, this);
+                }
 
                 if (success)
                 {

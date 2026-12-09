@@ -42,6 +42,9 @@ public sealed class PetCareSystem : MonoBehaviour
     [SerializeField, Min(0f)]
     private float growthPerGameSecond = 0.001f;
 
+    [SerializeField, Min(0f)]
+    private float affectionDecayPerGameSecond = 0.05f;
+
     public event Action<PetInstanceData> StateChanged;
 
     public PetInstanceData CurrentPet =>
@@ -109,7 +112,11 @@ public sealed class PetCareSystem : MonoBehaviour
             pet.growth +
             growthPerGameSecond * hungerRatio * dt);
 
-        // なかよし度は時間経過では減らさない
+        // Affection decays over time; the level never drops
+        pet.affection = Mathf.Max(
+            0f,
+            pet.affection - affectionDecayPerGameSecond * dt);
+
         stateUpdateTimer += dt;
 
         float interval = Mathf.Max(0.1f, stateUpdateInterval);
@@ -155,6 +162,7 @@ public sealed class PetCareSystem : MonoBehaviour
             return true;
         }
 
+        pet.growth += definition.GrowthPerCareAction;
         NotifyStateChanged(pet);
 
         Debug.Log(
@@ -187,17 +195,9 @@ public sealed class PetCareSystem : MonoBehaviour
 
         float previous = pet.affection;
 
-        pet.affection = Mathf.Clamp(
-            pet.affection + affectionAmount,
-            0f,
-            100f);
+        pet.AddAffection(affectionAmount);
 
-        if (Mathf.Approximately(previous, pet.affection))
-        {
-            Debug.Log("[Pet] なかよし度は最大です！", this);
-            return true;
-        }
-
+        pet.growth += definition.GrowthPerCareAction;
         NotifyStateChanged(pet);
 
         Debug.Log(
@@ -240,10 +240,8 @@ public sealed class PetCareSystem : MonoBehaviour
         float previousHunger = pet.hunger;
 
         // 遊ぶとなかよし度が増える
-        pet.affection = Mathf.Clamp(
-            pet.affection + affectionAmount,
-            0f,
-            100f);
+        int previousLevel = pet.affectionLevel;
+        pet.AddAffection(affectionAmount);
 
         // 遊ぶと満腹度が減る
         if (definition.UsesHunger)
@@ -255,6 +253,7 @@ public sealed class PetCareSystem : MonoBehaviour
         }
 
         bool affectionChanged =
+            previousLevel != pet.affectionLevel ||
             !Mathf.Approximately(previousAffection, pet.affection);
 
         bool hungerChanged =
@@ -266,6 +265,7 @@ public sealed class PetCareSystem : MonoBehaviour
             return false;
         }
 
+        pet.growth += definition.GrowthPerCareAction;
         NotifyStateChanged(pet);
 
         Debug.Log(

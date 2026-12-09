@@ -12,9 +12,13 @@ namespace AquaGarden.Data
         public string habitatId;
         [Range(0f, 100f)] public float hunger;
         [Range(0f, 100f)] public float affection;
+        /// <summary>なかよしレベル。時間経過では下がらない。</summary>
+        public int affectionLevel = 1;
         public float growth;
         public double ageGameSeconds;
         public long createdUtcTicks;
+        /// <summary>サーバー(user_pets.id)に登録済みなら、そのID。未登録は0。</summary>
+        public int serverPetId;
 
         public static PetInstanceData Create(PetDefinition definition, string name = null)
         {
@@ -36,6 +40,17 @@ namespace AquaGarden.Data
             };
         }
 
+        /// <summary>なかよし度を加算する。100に達するごとにレベルが上がり、余りは持ち越す。</summary>
+        public void AddAffection(float amount)
+        {
+            affection = Mathf.Max(0f, affection + amount);
+            while (affection >= 100f)
+            {
+                affection -= 100f;
+                affectionLevel++;
+            }
+        }
+
         public void Normalize()
         {
             if (string.IsNullOrWhiteSpace(instanceId))
@@ -45,7 +60,8 @@ namespace AquaGarden.Data
             if (habitatId == null) habitatId = PetHabitatType.Room.ToString();
 
             hunger = Mathf.Clamp(hunger, 0f, 100f);
-            affection = Mathf.Clamp(affection, 0f, 100f);
+            affectionLevel = Mathf.Max(1, affectionLevel);
+            AddAffection(0f);
             growth = Mathf.Max(0f, growth);
             ageGameSeconds = Math.Max(0d, ageGameSeconds);
         }

@@ -29,10 +29,7 @@ namespace AquaGarden.Presentation
             if (pet == null)
                 return;
 
-            pet.affection = Mathf.Clamp(
-                pet.affection + affectionPerClick,
-                0f,
-                100f);
+            pet.AddAffection(affectionPerClick);
 
             petRegistry.NotifyChanged();
 

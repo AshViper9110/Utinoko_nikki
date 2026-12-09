@@ -92,7 +92,7 @@ namespace AquaGarden.Presentation
             SetText(petTypeLabel, "種類：" + pet.petTypeId);
             SetText(instanceIdLabel, "個体ID：" + pet.instanceId);
             SetText(hungerLabel, $"満腹度：{Mathf.Clamp(pet.hunger, 0f, 100f):0}/100");
-            SetText(affectionLabel, $"愛情度：{Mathf.Clamp(pet.affection, 0f, 100f):0}/100");
+            SetText(affectionLabel, $"愛情度：Lv{pet.affectionLevel}  {Mathf.Floor(pet.affection):0}/100");
             SetText(growthLabel, $"成長値：{Mathf.Max(0f, pet.growth):0.0}");
             SetText(ageLabel, "飼育時間：" + FormatDuration(pet.ageGameSeconds));
         }
