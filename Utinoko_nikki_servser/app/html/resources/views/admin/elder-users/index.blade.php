@@ -254,7 +254,6 @@
                 <tr>
                     <th>ID</th>
                     <th>名前</th>
-                    <th>Firebase UID</th>
                     <th>詳細</th>
                 </tr>
                 </thead>
@@ -268,7 +267,6 @@
 
                         <td>{{ $user->name }}</td>
 
-                        <td>{{ $user->firebase_uid }}</td>
 
                         <td>
                             <a
