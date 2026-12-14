@@ -4,10 +4,31 @@ using System.Xml.Linq;
 using UnityEngine;
 using UnityEngine.UI; // LegacyのUIコンポーネントを使うために必要
 
+/// <summary>
+/// 画面を変化させるためのスクリプト
+/// </summary>
+
 public class SelectScript : MonoBehaviour
 {
-    [SerializeField] private ApiManager apiManager;//API
+    //API
+    [SerializeField] private ApiManager apiManager;//
+    
+    [System.Serializable]//データを入れる
+    public class RegisterRequest
+    {
+        public string mail;
+        public string password;
+        public string name;
+    }
 
+    [System.Serializable]//データを受け取る
+    public class RegisterResponse
+    {
+        public bool success;
+        public string message;
+    }
+
+    //Unity
     [SerializeField] AudioClip SE;//SE
     AudioSource audioSource;
 

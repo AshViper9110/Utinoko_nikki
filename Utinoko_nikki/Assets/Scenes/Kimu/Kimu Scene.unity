@@ -4146,7 +4146,7 @@ GameObject:
   - component: {fileID: 1478095591}
   - component: {fileID: 1478095590}
   m_Layer: 0
-  m_Name: ApiManager
+  m_Name: API_Manager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4165,6 +4165,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   baseUrl: https://example.com
+  timeoutSeconds: 15
+  logTraffic: 1
 --- !u!4 &1478095591
 Transform:
   m_ObjectHideFlags: 0
