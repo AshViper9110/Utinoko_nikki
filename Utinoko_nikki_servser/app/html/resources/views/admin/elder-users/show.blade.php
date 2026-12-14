@@ -133,9 +133,8 @@
 
     <div class="header-buttons">
 
-        <a href="{{ route('admin.elder-users.index') }}"
-           class="back-button">
-            一覧へ戻る
+        <a href="{{ route('admin.dashboard') }}" class="back-button">
+            管理トップ
         </a>
 
         <form action="{{ route('admin.logout') }}" method="POST">
