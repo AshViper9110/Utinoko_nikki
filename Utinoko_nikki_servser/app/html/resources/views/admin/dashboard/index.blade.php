@@ -136,10 +136,13 @@
 
             </a>
 
-            <div class="menu-item">
+            <a href="{{ route('admin.family-users.index') }}"
+               class="menu-item"
+               style="display:block; color:inherit; text-decoration:none;">
+
                 <h3>家族ユーザー管理</h3>
                 <p>家族ユーザーの情報を管理します。</p>
-            </div>
+            </a>
 
             <div class="menu-item">
                 <h3>ゲーム管理</h3>
@@ -151,10 +154,13 @@
                 <p>動画情報を管理します。</p>
             </div>
 
-            <div class="menu-item">
+            <a href="{{ route('admin.items.index') }}"
+               class="menu-item"
+               style="display:block; color:inherit; text-decoration:none;">
+
                 <h3>アイテム管理</h3>
-                <p>アイテム情報を管理します。</p>
-            </div>
+                <p>登録されているアイテムの情報を管理します。</p>
+            </a>
 
             <div class="menu-item">
                 <h3>動物管理</h3>

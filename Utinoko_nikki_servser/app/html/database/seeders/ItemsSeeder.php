@@ -13,11 +13,11 @@ class ItemsSeeder extends Seeder
         DB::table('items')->insert([
             [
                 'name' => 'ちゅーる',
-                'type' => 1
+                'type' => 0
             ],
             [
                 'name' => 'グラン・デリ',
-                'type' =>1
+                'type' =>0
             ],
         ]);
     }
