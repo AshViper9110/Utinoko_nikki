@@ -6,7 +6,8 @@ using UnityEngine.UI; // LegacyのUIコンポーネントを使うために必要
 
 public class SelectScript : MonoBehaviour
 {
-    //SE
+    [SerializeField] private ApiManager apiManager;//API
+
     [SerializeField] AudioClip SE;//SE
     AudioSource audioSource;
 
