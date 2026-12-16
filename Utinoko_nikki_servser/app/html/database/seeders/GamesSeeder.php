@@ -24,12 +24,15 @@ class GamesSeeder extends Seeder
             ],
             [
                 'name' => 'ゲーム4',
+                'type' => 3
             ],
             [
                 'name' => 'ゲーム5',
+                'type' => 4
             ],
             [
                 'name' => 'ゲーム6',
+                'type' => 5
             ],
         ]);
     }
