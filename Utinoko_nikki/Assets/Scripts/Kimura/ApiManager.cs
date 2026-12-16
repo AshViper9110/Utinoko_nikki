@@ -13,6 +13,7 @@ public class ApiManager : MonoBehaviour
 {
     [Header("APIê›íË")]
     [SerializeField] private string baseUrl = "http://localhost/api";
+    //private string baseUrl = "https://example.com/api";
 
     [SerializeField] private int timeoutSeconds = 15;
 
