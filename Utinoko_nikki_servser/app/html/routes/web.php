@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminElderUserController;
 use App\Http\Controllers\AdminFamilyUserController;
 use App\Http\Controllers\AdminItemController;
 use App\Http\Controllers\AdminVideoController;
+use App\Http\Controllers\AdminGameController;
 
 
 // ログイン画面
@@ -55,3 +56,11 @@ Route::get('/admin/videos', [AdminVideoController::class, 'index'])
 //  動画詳細
 Route::get('/admin/videos/{id}', [AdminVideoController::class, 'show'])
     ->name('admin.videos.show');
+
+// ゲーム一覧
+Route::get('/admin/games', [AdminGameController::class, 'index'])
+    ->name('admin.games.index');
+
+//　ゲーム詳細
+Route::get('/admin/games/{id}', [AdminGameController::class, 'show'])
+    ->name('admin.games.show');

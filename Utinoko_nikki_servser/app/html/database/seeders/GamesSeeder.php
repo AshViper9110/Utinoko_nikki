@@ -12,12 +12,15 @@ class GamesSeeder extends Seeder
         DB::table('games')->insert([
             [
                 'name' => 'ゲーム1',
+                'type' => 0
             ],
             [
                 'name' => 'ゲーム2',
+                'type' => 1
             ],
             [
                 'name' => 'ゲーム3',
+                'type' => 2
             ],
         ]);
     }
