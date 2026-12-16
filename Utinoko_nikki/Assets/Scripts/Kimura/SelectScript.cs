@@ -142,6 +142,8 @@ public class SelectScript : MonoBehaviour
         
     }
 
+    //Unity側
+
     public void OnValueMailChanged()//メールアドレス入力判定
     {
         string inputMailString = _InputMailField.text; // 文字列を取得
@@ -319,6 +321,25 @@ public class SelectScript : MonoBehaviour
             _ERROR_Text21.enabled = false;//エラーテキスト非表示
         }
 
+    }
+
+    //サーバー側
+    public void TestApiButton()
+    {
+        apiManager.Get("games", (success, body, statusCode) =>
+        {
+            if (success)
+            {
+                Debug.Log("API通信成功！");
+                Debug.Log("ステータスコード：" + statusCode);
+                Debug.Log("取得データ：" + body);
+            }
+            else
+            {
+                Debug.LogError("API通信失敗！");
+                Debug.Log(body);
+            }
+        });
     }
 
 }
