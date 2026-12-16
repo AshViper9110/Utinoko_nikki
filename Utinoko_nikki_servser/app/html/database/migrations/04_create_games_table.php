@@ -11,6 +11,7 @@ return new class extends Migration {
         Schema::create('games', function (Blueprint $table) {
             $table->id();
             $table->string('name', 100);
+            $table->integer('type');
             $table->dateTime('created_at')->useCurrent();
             $table->dateTime('updated_at')
                 ->useCurrent()
