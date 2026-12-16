@@ -29,6 +29,9 @@ namespace AquaGarden.Presentation
         [SerializeField] private TMP_Text feedbackText;
         [SerializeField] private Button[] choiceButtons;
 
+        [Header("ログ")]
+        [SerializeField] private PlayLogApi playLogApi;
+
         private System.Random random;
         private int index;
         private int correctChoice;
@@ -207,6 +210,11 @@ namespace AquaGarden.Presentation
 
             questionText.text = "ぜんぶできました！";
             feedbackText.text = string.Empty;
+
+            // クリアをplay_logsに記録（game_id = GameType順 + 1）
+            if (playLogApi != null)
+                playLogApi.Send((int)gameType + 1, questionCount);
+
             yield return new WaitForSeconds(2f);
 
             if (DailyCareManager.Instance != null)

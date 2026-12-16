@@ -672,7 +672,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &223813764
 RectTransform:
   m_ObjectHideFlags: 0
@@ -10816,7 +10816,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bd963cd2eb25794ebb27743d2993706, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  videoSceneName: DailyCareScene
+  videoSceneName: VideoScene
   gameSceneName: CalcGameScene
   rewardItemIds: 0100000002000000
 --- !u!1 &2065245793
