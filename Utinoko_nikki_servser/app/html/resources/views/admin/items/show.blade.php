@@ -140,15 +140,15 @@
                 <td>
                     @if ($item->type == 0)
                         ごはん
-                    @elseif ($item->type == 1)
-                        おもちゃ
-                    @else
-                        不明（{{ $item->type }}）
-                    @endif
-                </td>
+        @elseif ($item->type == 1)
+            おもちゃ
+        @else
+            不明（{{ $item->type }}）
+            @endif
+            </td>
             </tr>
             </tbody>
-        </table>
+            </table>
 
         <a href="{{ route('admin.items.index') }}"
            class="back-link">
