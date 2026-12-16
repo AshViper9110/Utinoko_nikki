@@ -4,10 +4,31 @@ using System.Xml.Linq;
 using UnityEngine;
 using UnityEngine.UI; // LegacyのUIコンポーネントを使うために必要
 
+/// <summary>
+/// 画面を変化させるためのスクリプト
+/// </summary>
+
 public class SelectScript : MonoBehaviour
 {
-    [SerializeField] private ApiManager apiManager;//API
+    //API
+    [SerializeField] private ApiManager apiManager;//
+    
+    [System.Serializable]//データを入れる
+    public class RegisterRequest
+    {
+        public string mail;
+        public string password;
+        public string name;
+    }
 
+    [System.Serializable]//データを受け取る
+    public class RegisterResponse
+    {
+        public bool success;
+        public string message;
+    }
+
+    //Unity
     [SerializeField] AudioClip SE;//SE
     AudioSource audioSource;
 
@@ -120,6 +141,8 @@ public class SelectScript : MonoBehaviour
     {
         
     }
+
+    //Unity側
 
     public void OnValueMailChanged()//メールアドレス入力判定
     {
@@ -298,6 +321,25 @@ public class SelectScript : MonoBehaviour
             _ERROR_Text21.enabled = false;//エラーテキスト非表示
         }
 
+    }
+
+    //サーバー側
+    public void TestApiButton()
+    {
+        apiManager.Get("games", (success, body, statusCode) =>
+        {
+            if (success)
+            {
+                Debug.Log("API通信成功！");
+                Debug.Log("ステータスコード：" + statusCode);
+                Debug.Log("取得データ：" + body);
+            }
+            else
+            {
+                Debug.LogError("API通信失敗！");
+                Debug.Log(body);
+            }
+        });
     }
 
 }
