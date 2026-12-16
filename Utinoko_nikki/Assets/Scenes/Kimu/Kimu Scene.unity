@@ -1651,7 +1651,7 @@ GameObject:
   m_Component:
   - component: {fileID: 527848691}
   m_Layer: 0
-  m_Name: 21.Enter Certification Object
+  m_Name: 31.Enter Certification Object
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3284,7 +3284,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u540D\u524D \u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+  m_Text: "\u304A\u540D\u524D \u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
 --- !u!222 &1154164296
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3305,7 +3305,7 @@ GameObject:
   - component: {fileID: 1175395077}
   - component: {fileID: 1175395076}
   m_Layer: 5
-  m_Name: Text-21 (Legacy)
+  m_Name: Text-31 (Legacy)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3675,7 +3675,7 @@ GameObject:
   - component: {fileID: 1318946891}
   - component: {fileID: 1318946890}
   m_Layer: 5
-  m_Name: Text-12 (Legacy)
+  m_Name: Text-21 (Legacy)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4803,7 +4803,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 125}
+  m_AnchoredPosition: {x: 0, y: 145}
   m_SizeDelta: {x: 350, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1643897371
@@ -4839,7 +4839,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u30B2\u30FC\u30E0\u5185\u3067\u4F7F\u7528\u3059\u308B\n\u540D\u524D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002\n"
+  m_Text: "\u9AD8\u9F62\u8005 \u307E\u305F\u306F \u4FDD\u8B77\u8005\u5074\u306E\n\u304A\u540D\u524D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002\n"
 --- !u!222 &1643897372
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5104,7 +5104,7 @@ GameObject:
   - component: {fileID: 1944771357}
   - component: {fileID: 1944771356}
   m_Layer: 5
-  m_Name: ERROR-Text-21 (Legacy)
+  m_Name: ERROR-Text-31 (Legacy)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5835,10 +5835,11 @@ MonoBehaviour:
   enterCertificationObject: {fileID: 527848690}
   confirmationSelectObject: {fileID: 1891957492}
   completionObject: {fileID: 315222075}
+  _InputName_Text: {fileID: 1643897371}
   _ERROR_Text01: {fileID: 86451528}
   _ERROR_Text11: {fileID: 499704543}
   _Name_Confirmation_Text: {fileID: 574490599}
-  _ERROR_Text21: {fileID: 1944771356}
+  _ERROR_Text31: {fileID: 1944771356}
   _Text40: {fileID: 1477641936}
   _Content_Confirmation_Text: {fileID: 2083682746}
 --- !u!1 &2123073798
@@ -5930,7 +5931,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2138410232}
   m_Layer: 0
-  m_Name: 12.issuance Certification Object
+  m_Name: 21.issuance Certification Object
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
