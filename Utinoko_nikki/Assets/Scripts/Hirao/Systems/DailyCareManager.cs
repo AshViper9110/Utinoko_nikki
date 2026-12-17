@@ -48,6 +48,22 @@ namespace AquaGarden.Systems
             StartCoroutine(DailyResetWatcher());
         }
 
+        // Rewards are earned in scenes without an InventoryManager, so queue them here.
+        private const string PendingRewardsKey = "DailyCare_PendingRewards";
+
+        public static bool ReceivePendingRewards(InventoryManager inventory)
+        {
+            string pending = PlayerPrefs.GetString(PendingRewardsKey, "");
+            if (inventory == null || pending == "") return false;
+
+            foreach (string itemId in pending.Split(','))
+                inventory.Add(itemId, 1);
+
+            PlayerPrefs.DeleteKey(PendingRewardsKey);
+            PlayerPrefs.Save();
+            return true;
+        }
+
         private string GetToday()
         {
             return DateTime.UtcNow
@@ -73,27 +89,17 @@ namespace AquaGarden.Systems
 
         public void OpenVideoScene()
         {
-            if (IsCompleted) return;
-
             SceneManager.LoadScene(videoSceneName);
         }
 
         public void OpenGameScene()
         {
-            if (IsCompleted) return;
-
             SceneManager.LoadScene(gameSceneName);
         }
 
         public void CompleteTest()
         {
             RefreshStatus();
-
-            if (IsCompleted)
-            {
-                Debug.Log("本日のタスクは達成済みです。");
-                return;
-            }
 
             if (rewardItemIds == null || rewardItemIds.Length == 0)
             {
@@ -111,6 +117,9 @@ namespace AquaGarden.Systems
             string today = GetToday();
 
             PlayerPrefs.SetString(CompletedDateKey, today);
+            string pending = PlayerPrefs.GetString(PendingRewardsKey, "");
+            PlayerPrefs.SetString(PendingRewardsKey,
+                pending == "" ? rewardId.ToString() : pending + "," + rewardId);
             PlayerPrefs.SetInt(RewardItemKey, rewardId);
             PlayerPrefs.Save();
 
@@ -127,9 +136,7 @@ namespace AquaGarden.Systems
         {
             CompleteTest();
 
-            SceneManager.LoadScene(
-                PlayerPrefs.GetString("AquariumSceneName", "AquaGardenScene")
-            );
+            SceneManager.LoadScene("MenuScene");
         }
 
         // アプリ復帰時にも日付を再確認

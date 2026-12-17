@@ -16,10 +16,26 @@ namespace AquaGarden.Systems
         private string SavePath => Path.Combine(Application.persistentDataPath, "aquagarden_save.json");
         public GameSettingsData Settings => settings;
         public string LastError { get; private set; }
+
+        private readonly System.Collections.Generic.List<AdoptionRecord> adoptionHistory =
+            new System.Collections.Generic.List<AdoptionRecord>();
+
+        public System.Collections.Generic.IReadOnlyList<AdoptionRecord> AdoptionHistory => adoptionHistory;
+
+        public void AddAdoptionRecord(AdoptionRecord record)
+        {
+            if (record != null) adoptionHistory.Add(record);
+        }
         public event Action DataLoaded;
 
         public bool SaveNow()
         {
+            if (!TestIdentity.IsSavingAllowed())
+            {
+                Debug.Log("Aqua Garden: save skipped (TestIdentity.allowSaving is OFF).", this);
+                return true;
+            }
+
             try
             {
                 SaveData data = new SaveData
@@ -32,7 +48,8 @@ namespace AquaGarden.Systems
                     inventory = inventoryManager != null
                         ? inventoryManager.Data : new InventoryData(),
                     settings = settings,
-                    totalGameSeconds = timeManager != null ? timeManager.TotalGameSeconds : 0d
+                    totalGameSeconds = timeManager != null ? timeManager.TotalGameSeconds : 0d,
+                    adoptionHistory = new System.Collections.Generic.List<AdoptionRecord>(adoptionHistory)
                 };
                 data.Normalize();
 
@@ -84,6 +101,8 @@ namespace AquaGarden.Systems
                 if (habitatManager != null) habitatManager.RestoreCurrent(data.currentHabitatId);
                 if (timeManager != null) timeManager.Restore(data.totalGameSeconds);
                 settings = data.settings;
+                adoptionHistory.Clear();
+                adoptionHistory.AddRange(data.adoptionHistory);
 
                 LastError = null;
 

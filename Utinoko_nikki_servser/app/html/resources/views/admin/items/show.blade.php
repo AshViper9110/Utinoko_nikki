@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>アイテム詳細 | うちの子日記</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            background: #f5f6f8;
+            color: #333;
+        }
+
+        header {
+            height: 65px;
+            background: #343a40;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        header h2 { font-size: 20px; }
+
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .header-buttons a,
+        .logout-button {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .back-button { background: #6c757d; }
+        .logout-button { background: #dc3545; }
+
+        .container { padding: 35px; }
+
+        .content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            max-width: 900px;
+        }
+
+        h1 { font-size: 25px; margin-top: 0; }
+
+        .detail-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        .detail-table th,
+        .detail-table td {
+            padding: 18px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-table th {
+            width: 200px;
+            background: #f1f3f5;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 10px 20px;
+            background: #343a40;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 15px; }
+            .content { padding: 18px; }
+            header { padding: 0 15px; }
+            header h2 { font-size: 15px; }
+            .detail-table th { width: 110px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>うちの子日記 管理システム</h2>
+
+    <div class="header-buttons">
+        <a href="{{ route('admin.dashboard') }}" class="back-button">
+            管理トップ
+        </a>
+
+        <form action="{{ route('admin.logout') }}" method="POST">
+            @csrf
+            <button type="submit" class="logout-button">
+                ログアウト
+            </button>
+        </form>
+    </div>
+</header>
+
+<main class="container">
+    <div class="content">
+
+        <h1>アイテム詳細</h1>
+
+        <p>アイテムの登録情報を確認できます。</p>
+
+        <table class="detail-table">
+            <tbody>
+            <tr>
+                <th>ID</th>
+                <td>{{ $item->id }}</td>
+            </tr>
+
+            <tr>
+                <th>アイテム名</th>
+                <td>{{ $item->name }}</td>
+            </tr>
+
+            <tr>
+                <th>種類</th>
+                <td>
+                    @if ($item->type == 0)
+                        ごはん
+        @elseif ($item->type == 1)
+            おもちゃ
+        @else
+            不明（{{ $item->type }}）
+            @endif
+            </td>
+            </tr>
+            </tbody>
+            </table>
+
+        <a href="{{ route('admin.items.index') }}"
+           class="back-link">
+            一覧に戻る
+        </a>
+
+    </div>
+</main>
+
+</body>
+</html>

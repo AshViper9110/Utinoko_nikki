@@ -42,7 +42,7 @@ class UserPetContoroller extends Controller
     {
         $validated = $request->validate([
             'elder_user_id' => 'required|integer|exists:elder_users,id',
-            'animals_id' => 'required|integer|exists:user_pets,id',
+            'animals_id' => 'required|integer|exists:animals,id',
         ]);
 
         $id = DB::table('user_pets')->insertGetId([

@@ -96,7 +96,8 @@ namespace AquaGarden.Presentation
             }
 
             SetGauge(hungerSlider, hungerLabel, pet.hunger, "–ž• “x");
-            SetGauge(affectionSlider, affectionLabel, pet.affection, "‚È‚©‚æ‚µ“x");
+            SetGauge(affectionSlider, affectionLabel, pet.affection,
+                $"‚È‚©‚æ‚µ“x Lv{pet.affectionLevel}");
 
             loadingScreenController.NotifyInitializationCompleted();
         }
@@ -113,7 +114,7 @@ namespace AquaGarden.Presentation
                 slider.SetValueWithoutNotify(value);
 
             if (label != null)
-                label.text = $"{displayName}  {value:0}/{100}";
+                label.text = $"{displayName}\n{Mathf.Floor(value):0}/{100}";
         }
     }
 }

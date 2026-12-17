@@ -12,6 +12,7 @@ namespace AquaGarden.Data
         public InventoryData inventory = new InventoryData();
         public GameSettingsData settings = new GameSettingsData();
         public double totalGameSeconds;
+        public List<AdoptionRecord> adoptionHistory = new List<AdoptionRecord>();
 
         public const int CurrentSchemaVersion = 1;
 
@@ -21,6 +22,8 @@ namespace AquaGarden.Data
             if (pets == null) pets = new List<PetInstanceData>();
             if (inventory == null) inventory = new InventoryData();
             if (settings == null) settings = new GameSettingsData();
+            if (adoptionHistory == null) adoptionHistory = new List<AdoptionRecord>();
+            adoptionHistory.RemoveAll(x => x == null);
 
             var ids = new HashSet<string>(StringComparer.Ordinal);
             for (int i = pets.Count - 1; i >= 0; i--)
