@@ -11,27 +11,22 @@ class FamilyLinkController extends Controller
     //取得
     public function index(Request $request): JsonResponse
     {
-        $id = $request->query('id');
-        $elderUserId = $request->query('elder_user_id');
-        $familyUserId = $request->query('family_user_id');
-
         $query = DB::table('family_links')
-            ->select('id', 'elder_user_id', 'family_user_id', 'relationship', 'status');
+            ->leftJoin('family_users', 'family_users.id', '=', 'family_links.family_user_id')
+            ->select(
+                'family_links.id',
+                'family_links.elder_user_id',
+                'family_links.family_user_id',
+                'family_links.relationship',
+                'family_links.status',
+                'family_users.name as family_name'
+            );
 
-        if ($request->query('status') !== null && $request->query('status') !== '') {
-            $query->where('status', $request->query('status'));
-        }
-
-        if ($id !== null && $id !== '') {
-            $query->where('id', $id);
-        }
-
-        if ($elderUserId !== null && $elderUserId !== '') {
-            $query->where('elder_user_id', $elderUserId);
-        }
-
-        if ($familyUserId !== null && $familyUserId !== '') {
-            $query->where('family_user_id', $familyUserId);
+        foreach (['id', 'elder_user_id', 'family_user_id', 'status'] as $col) {
+            $v = $request->query($col);
+            if ($v !== null && $v !== '') {
+                $query->where('family_links.' . $col, $v);
+            }
         }
 
         return response()->json($query->get());

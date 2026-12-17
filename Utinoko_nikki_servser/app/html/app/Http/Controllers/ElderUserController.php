@@ -46,10 +46,10 @@ class ElderUserController extends Controller
         $code = $this->newLinkCode();
         DB::table('elder_users')->where('id', $id)->update([
             'link_code' => $code,
-            'link_code_expires_at' => now()->addMinutes(10),
+            'link_code_expires_at' => now()->addMinutes(30),
             'updated_at' => now(),
         ]);
-        return response()->json(['link_code' => $code, 'expires_in' => 600]);
+        return response()->json(['link_code' => $code, 'expires_in' => 1800]);
     }
 
     // 連携コードの削除
@@ -79,7 +79,7 @@ class ElderUserController extends Controller
             'name' => $validated['name'],
             'firebase_uid' => $validated['firebase_uid'],
             'link_code' => $linkCode,
-            'link_code_expires_at' => now()->addMinutes(10),
+            'link_code_expires_at' => now()->addMinutes(30),
             'created_at' => now(),
             'updated_at' => now(),
         ]);
