@@ -16,8 +16,8 @@ namespace AquaGarden.Systems
         [Header("Reward Settings")]
         [SerializeField] private int[] rewardItemIds = { 1, 2 };
 
-        private const string CompletedDateKey = "DailyCare_CompletedDate";
-        private const string RewardItemKey = "DailyCare_RewardItem";
+        private static string CompletedDateKey => UserSession.ProfilePrefix + "DailyCare_CompletedDate";
+        private static string RewardItemKey => UserSession.ProfilePrefix + "DailyCare_RewardItem";
 
         public bool IsCompleted { get; private set; }
         public bool IsUnlocked => IsCompleted;
@@ -49,7 +49,7 @@ namespace AquaGarden.Systems
         }
 
         // Rewards are earned in scenes without an InventoryManager, so queue them here.
-        private const string PendingRewardsKey = "DailyCare_PendingRewards";
+        private static string PendingRewardsKey => UserSession.ProfilePrefix + "DailyCare_PendingRewards";
 
         public static bool ReceivePendingRewards(InventoryManager inventory)
         {

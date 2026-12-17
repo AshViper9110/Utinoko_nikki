@@ -1,7 +1,9 @@
 using System.Linq;
 using System.Net;
 using System.Xml.Linq;
+using AquaGarden.Api;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI; // LegacyのUIコンポーネントを使うために必要
 
 /// <summary>
@@ -11,7 +13,7 @@ using UnityEngine.UI; // LegacyのUIコンポーネントを使うために必要
 public class SelectScript : MonoBehaviour
 {
     //API
-    [SerializeField] private ApiManager apiManager;//
+    [FormerlySerializedAs("apiManager")] [SerializeField] private GameApiClient apiClient;//
     
     [System.Serializable]//データを入れる
     public class RegisterRequest
@@ -114,6 +116,88 @@ public class SelectScript : MonoBehaviour
         return number;
     }
 
+    public enum EditorTestRole { None, Elder, Family }
+    [Header("Editor test (UNITY_EDITOR only): skip login and jump to the game / family dashboard")]
+    [SerializeField] EditorTestRole editorTestRole = EditorTestRole.None;
+    [SerializeField] int editorTestElderId = 1;//elder_users.id used for the test session
+
+    [SerializeField] Text _LinkCodeText;//elder: link code shown after registration
+
+    [System.Serializable] class JoinResp { public int link_id; public string status; }
+    [System.Serializable] class LinkRow { public int id; public string status; }
+    [System.Serializable] class LinkRows { public LinkRow[] items; }
+
+    void FinishJoin(string body)
+    {
+        UserSession.SaveElderLink(body);
+        enterCertificationObject.SetActive(false);
+        completionObject.SetActive(true);
+        Invoke(nameof(GoMenu), 1f);
+    }
+
+    //family: wait until the elder approves the request (poll every 3s, up to 10 min)
+    System.Collections.IEnumerator WaitApproval(int linkId, string joinBody)
+    {
+        _ERROR_Text31.text = "Waiting for the elder's approval...";
+        _ERROR_Text31.enabled = true;
+        for (int i = 0; i < 200; i++)
+        {
+            yield return new WaitForSeconds(3f);
+            bool done = false; string state = "";
+            apiClient.Get("family-link?id=" + linkId, (ok, b, s) =>
+            {
+                if (ok) { LinkRows rows = JsonUtility.FromJson<LinkRows>("{\"items\":" + b + "}"); state = (rows != null && rows.items != null && rows.items.Length > 0) ? rows.items[0].status : "rejected"; }
+                done = true;
+            });
+            while (!done) yield return null;
+            if (state == "approved") { FinishJoin(joinBody); yield break; }
+            if (state == "rejected") { _ERROR_Text31.text = "The request was rejected."; yield break; }
+        }
+        _ERROR_Text31.text = "Approval timed out. Please try again.";
+    }
+
+    //elder: stay on the code screen until a family member is approved, then go to the menu
+    System.Collections.IEnumerator WaitElderApproved()
+    {
+        while (true)
+        {
+            yield return new WaitForSeconds(3f);
+            bool done = false, approved = false;
+            apiClient.Get("family-link?status=approved&elder_user_id=" + UserSession.UserId, (ok, b, s) =>
+            {
+                approved = ok && b != null && b.Trim().Length > 2;
+                done = true;
+            });
+            while (!done) yield return null;
+            if (approved) { GoMenu(); yield break; }
+        }
+    }
+
+    void JoinElder()
+    {
+        string json = "{\"family_user_id\":" + UserSession.UserId + ",\"link_code\":\"" + code + "\"}";
+        apiClient.Post("family-link/join", json, (ok, body, status) =>
+        {
+            if (ok)
+            {
+                JoinResp r = JsonUtility.FromJson<JoinResp>(body);
+                if (r != null && r.status == "pending") StartCoroutine(WaitApproval(r.link_id, body));
+                else FinishJoin(body);
+            }
+            else
+            {
+                _ERROR_Text31.text = "Code mismatch";
+                _ERROR_Text31.enabled = true;
+                enterCertificationObject.SetActive(true);
+                completionObject.SetActive(false);
+            }
+        });
+    }
+
+    static string DeviceUid() => UserSession.GetOrCreateUid();
+
+    public void GoMenu() => UnityEngine.SceneManagement.SceneManager.LoadScene(UserSession.NextScene);
+
     //API
     public void RegisterElderUser()//高齢者側の登録(仮)
     {
@@ -123,28 +207,26 @@ public class SelectScript : MonoBehaviour
         request.name = elderName;
 
         // Firebase未導入のため、現在は仮のUID
-        request.firebase_uid = "test_elder_uid_002";
+        request.firebase_uid = "elder_" + DeviceUid();
 
         // JSONに変換
         string json = JsonUtility.ToJson(request);
 
         // 高齢者ユーザー登録API
-        apiManager.Post("elder-user", json,
+        apiClient.Post("elder-user", json,
             (success, body, statusCode) =>
             {
                 if (success)
                 {
                     Debug.Log("高齢者ユーザー登録成功！");
-                    Debug.Log("ステータスコード：" + statusCode);
-                    Debug.Log(body);
 
                     issuanceCertificationObject.SetActive(false);//21.高齢者側の認証コード発行画面
+                    UserSession.Save("elder", body); ElderLinkApproval.Ensure(); Text codeLabel = _LinkCodeText != null ? _LinkCodeText : completionObject.GetComponentInChildren<Text>(true); if (codeLabel != null) codeLabel.text = "\u8a8d\u8a3c\u30b3\u30fc\u30c9: " + UserSession.LinkCode; Debug.Log("[Auth] server link code: " + UserSession.LinkCode); StartCoroutine(WaitElderApproved());
                     completionObject.SetActive(true);//50.入力完了画面
                 }
                 else
                 {
                     Debug.LogError("高齢者ユーザー登録失敗！");
-                    Debug.Log(body);
                 }
             });
     }
@@ -153,27 +235,26 @@ public class SelectScript : MonoBehaviour
     {
         UserRegisterRequest request = new UserRegisterRequest();
 
-        request.name = name;
-        request.firebase_uid = "test_family_uid_002";
+        request.name = familyName;
+        request.firebase_uid = "family_" + DeviceUid();
 
         string json = JsonUtility.ToJson(request);
 
-        apiManager.Post("family-user", json,
+        apiClient.Post("family-user", json,
             (success, body, statusCode) =>
             {
                 if (success)
                 {
                     Debug.Log("家族ユーザー登録成功！");
-                    Debug.Log(body);
 
                     enterCertificationObject.SetActive(false);//31.保護者側の認証コード入力選択画面
-                    completionObject.SetActive(true);////50.入力完了画面
+                    UserSession.Save("family", body); JoinElder();
+                    //50.入力完了画面
 
                 }
                 else
                 {
                     Debug.LogError("家族ユーザー登録失敗！");
-                    Debug.Log(body);
                 }
             });
     }
@@ -183,6 +264,18 @@ public class SelectScript : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+#if UNITY_EDITOR
+        if (editorTestRole == EditorTestRole.Elder || editorTestRole == EditorTestRole.Family)//editor test: skip login and server
+        {
+            UserSession.StartTestSession(editorTestRole == EditorTestRole.Elder, editorTestElderId);
+            GoMenu();
+            return;
+        }
+#endif
+#if UNITY_EDITOR
+        if (editorTestRole == EditorTestRole.None) UserSession.Logout();//editor None: always start from first-time registration
+#endif
+        if (UserSession.IsReady) { GoMenu(); return; }
         mail = null;//入力したメールアドレス
         pass = null;//入力したパスワード
 
@@ -209,8 +302,6 @@ public class SelectScript : MonoBehaviour
 
         completionObject.SetActive(false);//50.入力完了画面
 
-        randomNumber = CreateRandomNumber();//6桁のランダムな数字を生成
-        Debug.Log(randomNumber);//6桁のランダムな数字を表示
     }
 
     // Update is called once per frame
@@ -224,13 +315,11 @@ public class SelectScript : MonoBehaviour
         string inputMailString = _InputMailField.text; // 文字列を取得
 
         mail = inputMailString;
-        Debug.Log("Mail;  " + mail);
     }
     public void OnValuePassChanged()//パスワード入力判定
     {
         string inputPassString = _InputPassField.text; // 文字列を取得
         pass = inputPassString;
-        Debug.Log("Pass;  " + pass);
     }
 
     public void OnValueCodeChanged()//認証コード入力判定
@@ -238,7 +327,6 @@ public class SelectScript : MonoBehaviour
         string inputCodeString = _InputCodeField.text; // 文字列を取得
 
         code = inputCodeString;
-        Debug.Log("Code;  " + code);
     }
     public void OnValueNameChanged()//名前入力判定(高齢者側 / 保護者側共通)
     {
@@ -247,12 +335,10 @@ public class SelectScript : MonoBehaviour
         if (initialSelect == 1)//高齢者側の場合
         {
             elderName = inputNameString;
-            Debug.Log("ElderName; " + elderName);
         }
         else if (initialSelect == 2)//保護者側の場合
         {
             familyName = inputNameString;
-            Debug.Log("FamilyName; " + familyName);
         }
     }
 
@@ -262,7 +348,6 @@ public class SelectScript : MonoBehaviour
         initialSelect = 1;
         addressObject.SetActive(true);//01.アドレスの入力画面
 
-        Debug.Log(initialSelect);
     }
 
     public void FamilyButton()//保護者側ボタン
@@ -271,7 +356,6 @@ public class SelectScript : MonoBehaviour
         initialSelect = 2;
         addressObject.SetActive(true);//01.アドレスの入力画面
 
-        Debug.Log(initialSelect);
     }
 
     public void DecisionAddressButton()//アドレス決定ボタン
@@ -301,7 +385,6 @@ public class SelectScript : MonoBehaviour
             enterNameObject.SetActive(true);//11.名前、決定/戻るの選択画面
             _ERROR_Text11.enabled = false;//エラーテキスト非表示
 
-            Debug.Log(randomNumber);//6桁のランダムな数字を表示
         }
         else if (initialSelect == 2)//保護者側の場合
         {
@@ -311,7 +394,6 @@ public class SelectScript : MonoBehaviour
             enterNameObject.SetActive(true);//11.名前、決定/戻るの選択画面
             _ERROR_Text11.enabled = false;//エラーテキスト非表示
 
-            Debug.Log(randomNumber);//6桁のランダムな数字を表示
         }
 
     }
@@ -342,7 +424,6 @@ public class SelectScript : MonoBehaviour
         else if (initialSelect == 2)//保護者側の場合
         {
             enterCertificationObject.SetActive(true);//31.保護者側の認証コード入力選択画面
-            Debug.Log("FamilyName; " + familyName);
         }
 
         _ERROR_Text11.enabled = false;//エラーテキスト非表示
@@ -361,7 +442,6 @@ public class SelectScript : MonoBehaviour
         addressObject.SetActive(true);//01.アドレスの入力画面
         _ERROR_Text01.enabled = false;//エラーテキスト非表示
 
-        Debug.Log(initialSelect);
     }
 
     public void IssuanceCertificationButton()//認証コードを仮定して次へ進むボタン
@@ -385,15 +465,8 @@ public class SelectScript : MonoBehaviour
 
             return;
         }
-        else if (inputCode != randomNumber)//認証コードが一致しない場合
-        {
-            _ERROR_Text31.text = "認証コードが一致していません。";
-            _ERROR_Text31.enabled = true;
 
-            return;
-        }
-
-        RegisterFamilyUser();
+        if (UserSession.HasUser) JoinElder(); else RegisterFamilyUser();
 
         _Content_Confirmation_Text.text = code;//次の場面で表示される確認画面のテキストを、入力した認証コードに変更
 
@@ -426,18 +499,15 @@ public class SelectScript : MonoBehaviour
     //サーバー側
     public void TestApiButton()
     {
-        apiManager.Get("games", (success, body, statusCode) =>
+        apiClient.Get("games", (success, body, statusCode) =>
         {
             if (success)
             {
                 Debug.Log("API通信成功！");
-                Debug.Log("ステータスコード：" + statusCode);
-                Debug.Log("取得データ：" + body);
             }
             else
             {
                 Debug.LogError("API通信失敗！");
-                Debug.Log(body);
             }
         });
     }

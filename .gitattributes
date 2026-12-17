@@ -1,0 +1,6 @@
+* text=auto
+*.cs text eol=crlf
+*.php text eol=lf
+*.unity text eol=lf merge=binary
+*.png binary
+*.jpg binary
