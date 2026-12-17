@@ -107,7 +107,7 @@ namespace AquaGarden
                 }
                 else
                 {
-                    Debug.LogWarning("CoreSystemBootstrap: GameApiClient or user ID (TestIdentity, debug build only) not available; staying offline.", this);
+                    Debug.LogWarning("CoreSystemBootstrap: GameApiClient or user ID (login required in builds; TestIdentity is editor only) not available; staying offline.", this);
                 }
             }
 
@@ -127,7 +127,7 @@ namespace AquaGarden
 
             StartCoroutine(InitializeAfterLoading(lifecycle, care));
 
-            if (Debug.isDebugBuild &&
+            if (Application.isEditor &&
                 FindFirstObjectByType<Presentation.DebugCheatPanel>() == null)
             {
                 new GameObject("DebugCheatPanel")

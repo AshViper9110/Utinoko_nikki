@@ -56,7 +56,6 @@ namespace AquaGarden.Presentation
         public void Refresh()
         {
             string activeId = habitatManager != null ? habitatManager.CurrentHabitatId : null;
-            Debug.Log($"[HabitatViewController] CurrentHabitatId = '{activeId}'", this);
             var seen = new HashSet<string>(StringComparer.Ordinal);
 
             foreach (HabitatRoot entry in habitatRoots)
@@ -65,10 +64,6 @@ namespace AquaGarden.Presentation
                 string id = entry.habitatId == null ? string.Empty : entry.habitatId.Trim();
                 bool registered = habitatManager != null && habitatManager.Contains(id);
                 bool shouldShow = id == activeId && (!hideUnregisteredRoots || registered);
-                Debug.Log(
-                    $"[HabitatViewController] ID='{id}', Active='{activeId}', Registered={registered}, Show={shouldShow}",
-                    this
-                );
                 entry.root.SetActive(shouldShow);
 
                 if (!seen.Add(id))

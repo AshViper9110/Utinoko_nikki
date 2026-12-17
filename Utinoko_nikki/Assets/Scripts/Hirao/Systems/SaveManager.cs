@@ -13,7 +13,9 @@ namespace AquaGarden.Systems
         [SerializeField] private TimeManager timeManager;
         [SerializeField] private GameSettingsData settings = new GameSettingsData();
 
-        private string SavePath => Path.Combine(Application.persistentDataPath, "aquagarden_save.json");
+        // one save per registered elder, so a newly registered elder starts with pet selection (editor/test without login keeps the old file)
+        private string SavePath => Path.Combine(Application.persistentDataPath,
+            UserSession.IsElder && UserSession.UserId > 0 ? "aquagarden_save_" + UserSession.UserId + ".json" : "aquagarden_save.json");
         public GameSettingsData Settings => settings;
         public string LastError { get; private set; }
 

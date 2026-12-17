@@ -4373,7 +4373,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1478095589}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d5784af94fd29e345bc313d283bf5a04, type: 3}
+  m_Script: {fileID: 11500000, guid: 48d48dc38a47b034596e652ae2fbc2e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   baseUrl: http://localhost/api
@@ -5818,7 +5818,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50b9fceb92466964590e4b884a475d17, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  apiManager: {fileID: 1478095590}
+  apiClient: {fileID: 1478095590}
   SE: {fileID: 0}
   _InputMailField: {fileID: 1447487715}
   _MailText: {fileID: 1462075734}
@@ -5842,6 +5842,9 @@ MonoBehaviour:
   _ERROR_Text31: {fileID: 1944771356}
   _Text40: {fileID: 1477641936}
   _Content_Confirmation_Text: {fileID: 2083682746}
+  editorTestRole: 0
+  editorTestElderId: 1
+  _LinkCodeText: {fileID: 0}
 --- !u!1 &2123073798
 GameObject:
   m_ObjectHideFlags: 0

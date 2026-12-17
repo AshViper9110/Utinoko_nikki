@@ -2,12 +2,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Networking;
+using AquaGarden.Api;
 
 public class VideoApiLoader : MonoBehaviour
 {
-    [SerializeField] private string apiUrl = "http://localhost:80/api/videos";
-    [SerializeField] private int timeoutSeconds = 10;
+    [SerializeField] private GameApiClient apiClient;
    
 
     // 取得できたら通知
@@ -15,36 +14,37 @@ public class VideoApiLoader : MonoBehaviour
     // 失敗したら通知
     public event Action<string> Failed;
 
-    void Start() => StartCoroutine(Load());
+    void Start() => Load();
 
     // 再取得したいときはボタンなどから呼ぶ
     public void Reload()
     {
-        StopAllCoroutines();
-        StartCoroutine(Load());
+        Load();
     }
 
-    IEnumerator Load()
-    {
-        using (UnityWebRequest req = UnityWebRequest.Get(apiUrl))
-        {
-            req.timeout = timeoutSeconds;
-            req.SetRequestHeader("Accept", "application/json");
-            yield return req.SendWebRequest();
+    int loadId;
 
-            if (req.result != UnityWebRequest.Result.Success)
+    void Load()
+    {
+        if (apiClient == null) apiClient = FindFirstObjectByType<GameApiClient>();
+        if (apiClient == null)
+        {
+            Failed?.Invoke("GameApiClient not found");
+            return;
+        }
+
+        int myId = ++loadId;
+        apiClient.Get("videos", (ok, json, status) =>
+        {
+            if (myId != loadId) return; // superseded by a newer Reload
+            if (!ok)
             {
-                Debug.LogError("取得失敗: " + req.error + " (" + apiUrl + ")");
-                Failed?.Invoke(req.error);
-                yield break;
+                Failed?.Invoke(json);
+                return;
             }
 
-            string json = req.downloadHandler.text;
-            Debug.Log("APIの返答: " + json);
-
-            // [ ... ] を { "items": [ ... ] } に包む(すでに包まれている場合はそのまま)
-            string trimmed = json.TrimStart();
-            string wrapped = trimmed.StartsWith("[")
+            // [ ... ] to { "items": [ ... ] }
+            string wrapped = json.TrimStart().StartsWith("[")
                 ? "{\"items\":" + json + "}"
                 : json;
 
@@ -55,19 +55,19 @@ public class VideoApiLoader : MonoBehaviour
             }
             catch (Exception e)
             {
-                Debug.LogError("JSON解析失敗: " + e.Message);
-                Failed?.Invoke("JSON解析失敗");
-                yield break;
+                Debug.LogError("JSON parse failed: " + e.Message);
+                Failed?.Invoke("JSON parse failed");
+                return;
             }
 
             if (res == null || res.items == null || res.items.Count == 0)
             {
-                Failed?.Invoke("データが空です");
-                yield break;
+                Failed?.Invoke("empty");
+                return;
             }
 
             Loaded?.Invoke(res.items);
-        }
+        });
     }
 }
 

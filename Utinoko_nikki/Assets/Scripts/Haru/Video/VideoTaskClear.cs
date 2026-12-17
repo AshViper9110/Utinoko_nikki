@@ -1,4 +1,5 @@
 using AquaGarden.Systems;
+using AquaGarden.Api;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Video;
@@ -19,8 +20,8 @@ public class VideoTaskClear : MonoBehaviour
         if (videoPlayer == null)
             videoPlayer = FindFirstObjectByType<VideoPlayer>();
 
-        if (FindFirstObjectByType<ApiManager>() == null)
-            gameObject.AddComponent<ApiManager>();
+        if (FindFirstObjectByType<GameApiClient>() == null)
+            Debug.LogWarning("[VideoTaskClear] GameApiClient not found in scene; watch log will not be sent.");
         watchLogApi = gameObject.AddComponent<WatchLogApi>();
     }
 

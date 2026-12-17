@@ -23,7 +23,7 @@ namespace AquaGarden.Presentation
 
         private void Awake()
         {
-            if (!Debug.isDebugBuild)
+            if (!Application.isEditor)
                 Destroy(gameObject);
         }
 
