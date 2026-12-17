@@ -7,6 +7,7 @@ use App\Http\Controllers\AdminFamilyUserController;
 use App\Http\Controllers\AdminItemController;
 use App\Http\Controllers\AdminVideoController;
 use App\Http\Controllers\AdminGameController;
+use App\Http\Controllers\AdminAnimalController;
 
 
 // ログイン画面
@@ -64,3 +65,11 @@ Route::get('/admin/games', [AdminGameController::class, 'index'])
 //　ゲーム詳細
 Route::get('/admin/games/{id}', [AdminGameController::class, 'show'])
     ->name('admin.games.show');
+
+// 動物一覧
+Route::get('/admin/animals', [AdminAnimalController::class, 'index'])
+    ->name('admin.animals.index');
+
+// 動物詳細
+Route::get('/admin/animals/{id}', [AdminAnimalController::class, 'show'])
+    ->name('admin.animals.show');
