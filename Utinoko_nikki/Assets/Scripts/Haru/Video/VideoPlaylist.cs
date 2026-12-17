@@ -19,10 +19,10 @@ public class VideoPlaylist : MonoBehaviour
     [SerializeField]
     private List<VideoItem> items = new List<VideoItem>
     {
-        new VideoItem { title = "1", url = "https://emedia39.github.io/portfolio/Media/131_Game-Video.mp4" },
-        new VideoItem { title = "2", url = "https://emedia39.github.io/portfolio/Media/132_Game-Video.mp4" },
-        new VideoItem { title = "3", url = "https://emedia39.github.io/portfolio/Media/151_Minecraft-Video.mp4"},
-        new VideoItem { title = "4", url = "https://emedia39.github.io/portfolio/Media/171_TreeKai-Video.mp4"},
+        new VideoItem { name = "1", url = "https://emedia39.github.io/portfolio/Media/131_Game-Video.mp4" },
+        new VideoItem { name = "2", url = "https://emedia39.github.io/portfolio/Media/132_Game-Video.mp4" },
+        new VideoItem { name = "3", url = "https://emedia39.github.io/portfolio/Media/151_Minecraft-Video.mp4"},
+        new VideoItem { name = "4", url = "https://emedia39.github.io/portfolio/Media/171_TreeKai-Video.mp4"},
 
     };
     [SerializeField] private bool autoPlayNext = true;
@@ -42,7 +42,7 @@ public class VideoPlaylist : MonoBehaviour
         };
 
         RebuildList();
-        if (items.Count > 0) Play(0);
+        //if (items.Count > 0) Play(0);
     }
 
     // ---------- 一覧の生成 ----------
@@ -55,7 +55,7 @@ public class VideoPlaylist : MonoBehaviour
         {
             int index = i;   // クロージャ用にコピー
             var b = Instantiate(itemPrefab, listContent);
-            b.Setup(items[i].title, () => Play(index));
+            b.Setup(items[i].name, () => Play(index));
             buttons.Add(b);
         }
         Highlight();
@@ -72,7 +72,7 @@ public class VideoPlaylist : MonoBehaviour
         if (loadingIcon) loadingIcon.SetActive(true);
         videoPlayer.Prepare();
 
-        if (nowPlayingText) nowPlayingText.text = items[index].title;
+        if (nowPlayingText) nowPlayingText.text = items[index].name;
         Highlight();
     }
 
@@ -102,7 +102,7 @@ public class VideoPlaylist : MonoBehaviour
         if (string.IsNullOrWhiteSpace(url)) return;
         items.Add(new VideoItem
         {
-            title = string.IsNullOrWhiteSpace(title) ? url : title.Trim(),
+            name = string.IsNullOrWhiteSpace(title) ? url : title.Trim(),
             url = url.Trim()
         });
         RebuildList();
@@ -115,5 +115,14 @@ public class VideoPlaylist : MonoBehaviour
         if (current == index) current = -1;
         else if (current > index) current--;
         RebuildList();
+    }
+
+    // VideoPlaylist内に追加
+    public void SetItems(List<VideoItem> newItems)
+    {
+        items = newItems;
+        current = -1;
+        RebuildList();
+        //if (items.Count > 0) Play(0);
     }
 }
