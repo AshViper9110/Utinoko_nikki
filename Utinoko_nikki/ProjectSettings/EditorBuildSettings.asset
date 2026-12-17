@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Haru/SampleScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
   - enabled: 1
+    path: Assets/Scenes/Haru/VideoScene.unity
+    guid: fa8649d064eccb840b0e58cff0912fa2
+  - enabled: 1
     path: Assets/Scenes/Hirao/DailyCareScene.unity
     guid: 113f132e7bdb8a74dbb0ea9e3a2a8cf6
   - enabled: 1
