@@ -196,6 +196,8 @@ public class SelectScript : MonoBehaviour
 
     static string DeviceUid() => UserSession.GetOrCreateUid();
 
+    public void ReloadTitle() => UnityEngine.SceneManagement.SceneManager.LoadScene(UserSession.LoginScene);
+
     public void GoMenu() => UnityEngine.SceneManagement.SceneManager.LoadScene(UserSession.NextScene);
 
     //API
@@ -221,7 +223,7 @@ public class SelectScript : MonoBehaviour
                     Debug.Log("高齢者ユーザー登録成功！");
 
                     issuanceCertificationObject.SetActive(false);//21.高齢者側の認証コード発行画面
-                    UserSession.Save("elder", body); ElderLinkApproval.Ensure(); Text codeLabel = _LinkCodeText != null ? _LinkCodeText : completionObject.GetComponentInChildren<Text>(true); if (codeLabel != null) codeLabel.text = "\u8a8d\u8a3c\u30b3\u30fc\u30c9: " + UserSession.LinkCode; Debug.Log("[Auth] server link code: " + UserSession.LinkCode); StartCoroutine(WaitElderApproved());
+                    UserSession.Save("elder", body); ElderLinkApproval.Ensure(); Text codeLabel = _LinkCodeText != null ? _LinkCodeText : completionObject.GetComponentInChildren<Text>(true); if (codeLabel != null) codeLabel.text = "\u8a8d\u8a3c\u30b3\u30fc\u30c9: " + UserSession.LinkCode; Debug.Log("[Auth] server link code: " + UserSession.LinkCode); Invoke(nameof(GoMenu), 1f);
                     completionObject.SetActive(true);//50.入力完了画面
                 }
                 else
@@ -248,7 +250,7 @@ public class SelectScript : MonoBehaviour
                     Debug.Log("家族ユーザー登録成功！");
 
                     enterCertificationObject.SetActive(false);//31.保護者側の認証コード入力選択画面
-                    UserSession.Save("family", body); JoinElder();
+                    UserSession.Save("family", body); completionObject.SetActive(true); Invoke(nameof(ReloadTitle), 1f);
                     //50.入力完了画面
 
                 }
@@ -301,6 +303,13 @@ public class SelectScript : MonoBehaviour
         confirmationSelectObject.SetActive(false);//40.確認事項、決定/キャンセルの選択画面
 
         completionObject.SetActive(false);//50.入力完了画面
+
+        //title: a registered family member who is not linked yet goes to the link-code entry
+        if (UserSession.HasUser && !UserSession.IsElder)
+        {
+            initialSelectObject.SetActive(false);
+            enterCertificationObject.SetActive(true);
+        }
 
     }
 
@@ -416,15 +425,8 @@ public class SelectScript : MonoBehaviour
 
         enterNameObject.SetActive(false);
 
-        if (initialSelect == 1)//高齢者側の場合
-        {
-            issuanceCertificationObject.SetActive(true);//21.高齢者側の認証コード発行画面
-            _Name_Confirmation_Text.text = elderName;
-        }
-        else if (initialSelect == 2)//保護者側の場合
-        {
-            enterCertificationObject.SetActive(true);//31.保護者側の認証コード入力選択画面
-        }
+        if (initialSelect == 1) RegisterElderUser();//elder: register, no linking here
+        else if (initialSelect == 2) RegisterFamilyUser();//family: register, linking is done from the title
 
         _ERROR_Text11.enabled = false;//エラーテキスト非表示
     }
