@@ -172,10 +172,12 @@
                 <p>登録されているアイテムの情報を管理します。</p>
             </a>
 
-            <div class="menu-item">
+            <a href="{{ route('admin.animals.index') }}"
+               class="menu-item"
+               style="display:block; color:inherit; text-decoration:none;">
                 <h3>動物管理</h3>
-                <p>育成動物の情報を管理します。</p>
-            </div>
+                <p>登録されている動物の情報を確認します。</p>
+            </a>
 
         </div>
 

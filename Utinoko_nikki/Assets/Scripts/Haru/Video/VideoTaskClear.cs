@@ -1,10 +1,11 @@
 using AquaGarden.Systems;
+using AquaGarden.Api;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Video;
 
 /// <summary>
-/// å‹•ç”»ã‚’åŠåˆ†ã¾ã§å†ç”Ÿã—ãŸã‚‰ã‚¿ã‚¹ã‚¯ã‚¯ãƒªã‚¢ã€‚å ±é…¬ä»˜ä¸ã—ã€watch_logsã«è¨˜éŒ²ã™ã‚‹ã€‚
+/// “®‰æ‚ğ”¼•ª‚Ü‚ÅÄ¶‚µ‚½‚çƒ^ƒXƒNƒNƒŠƒAB•ñV•t—^‚µAwatch_logs‚É‹L˜^‚·‚éB
 /// </summary>
 public class VideoTaskClear : MonoBehaviour
 {
@@ -19,8 +20,8 @@ public class VideoTaskClear : MonoBehaviour
         if (videoPlayer == null)
             videoPlayer = FindFirstObjectByType<VideoPlayer>();
 
-        if (FindFirstObjectByType<ApiManager>() == null)
-            gameObject.AddComponent<ApiManager>();
+        if (FindFirstObjectByType<GameApiClient>() == null)
+            Debug.LogWarning("[VideoTaskClear] GameApiClient not found in scene; watch log will not be sent.");
         watchLogApi = gameObject.AddComponent<WatchLogApi>();
     }
 
@@ -34,7 +35,7 @@ public class VideoTaskClear : MonoBehaviour
 
         cleared = true;
 
-        // ä»Šæ—¥ã™ã§ã«å®Œäº†æ¸ˆã¿ãªã‚‰å ±é…¬ã‚‚ãƒ­ã‚°ã‚‚é‡ã­ãªã„
+        // ¡“ú‚·‚Å‚ÉŠ®—¹Ï‚İ‚È‚ç•ñV‚àƒƒO‚àd‚Ë‚È‚¢
         var care = DailyCareManager.Instance;
         if (care != null)
         {
@@ -45,12 +46,12 @@ public class VideoTaskClear : MonoBehaviour
         watchLogApi.Send(videoPlayer.url);
     }
 
-    // æˆ»ã‚‹ãƒœã‚¿ãƒ³ï¼ˆå·¦ä¸Šï¼‰
+    // –ß‚éƒ{ƒ^ƒ“i¶ãj
     private void OnGUI()
     {
         float h = Screen.height * 0.08f;
         GUI.skin.button.fontSize = (int)(h * 0.45f);
-        if (GUI.Button(new Rect(20, 20, h * 2.2f, h), "ã‚‚ã©ã‚‹"))
+        if (GUI.Button(new Rect(20, 20, h * 2.2f, h), "‚à‚Ç‚é"))
             SceneManager.LoadScene("MenuScene");
     }
 }

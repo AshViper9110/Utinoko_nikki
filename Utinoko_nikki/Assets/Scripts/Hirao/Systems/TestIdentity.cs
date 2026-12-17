@@ -30,15 +30,15 @@ namespace AquaGarden.Systems
 
         private void Awake()
         {
-            // デバッグビルド(エディタ含む)以外ではテスト用IDを使わない
-            if (!Debug.isDebugBuild)
+            // エディタ以外（ビルド）ではテスト用IDを使わない
+            if (!Application.isEditor)
                 Destroy(gameObject);
         }
 
-        /// <summary>起動時にセーブを読み込むか。TestIdentity が無い／デバッグビルドでなければ常に true。</summary>
+        /// <summary>起動時にセーブを読み込むか。TestIdentity が無い／エディタ以外なら常に true。</summary>
         public static bool ShouldLoadSave()
         {
-            if (!Debug.isDebugBuild) return true;
+            if (!Application.isEditor) return true;
             TestIdentity identity = FindFirstObjectByType<TestIdentity>();
             return identity == null || !identity.startFromNewGame;
         }
@@ -46,7 +46,7 @@ namespace AquaGarden.Systems
         /// <summary>セーブを書き込んでよいか。</summary>
         public static bool IsSavingAllowed()
         {
-            if (!Debug.isDebugBuild) return true;
+            if (!Application.isEditor) return true;
             TestIdentity identity = FindFirstObjectByType<TestIdentity>();
             return identity == null || identity.allowSaving;
         }
@@ -67,11 +67,14 @@ namespace AquaGarden.Systems
         }
 
         /// <summary>
-        /// テスト用の高齢者IDを返す。デバッグビルドでない場合や TestIdentity が無い場合は 0（=ID未確定）。
+        /// テスト用の高齢者IDを返す。エディタ以外ではログイン済みユーザーのID、エディタでTestIdentityが無い場合は 0（=ID未確定）。
         /// </summary>
         public static int ResolveElderUserId()
         {
-            if (!Debug.isDebugBuild)
+            if (UserSession.IsElder && UserSession.UserId > 0)
+                return UserSession.UserId;
+
+            if (!Application.isEditor)
                 return 0;
 
             TestIdentity identity = FindFirstObjectByType<TestIdentity>();

@@ -25,7 +25,7 @@ namespace AquaGarden.Api
         /// <summary>API のベースURL。Inspector で設定する。</summary>
         [Header("Laravel API")]
         [SerializeField]
-        private string baseUrl = "https://example.com/api";
+        private string baseUrl = "http://localhost/api";
 
         /// <summary>通信のタイムアウト（秒）。</summary>
         [SerializeField, Min(1)]
@@ -154,7 +154,7 @@ namespace AquaGarden.Api
                     Debug.Log("[API] <- " + (success ? "OK " : "NG ") + statusCode + " " +
                         method + " " + url + " (" +
                         ((Time.realtimeSinceStartup - startedAt) * 1000f).ToString("F0") + "ms)\n" +
-                        responseBody, this);
+                        (responseBody.Length > 300 ? responseBody.Substring(0, 300) + "...(truncated)" : responseBody), this);
                 }
 
                 // 失敗時は本文の代わりにエラー内容を渡す

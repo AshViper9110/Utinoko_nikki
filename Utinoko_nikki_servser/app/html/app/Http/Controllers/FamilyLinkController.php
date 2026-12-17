@@ -16,7 +16,11 @@ class FamilyLinkController extends Controller
         $familyUserId = $request->query('family_user_id');
 
         $query = DB::table('family_links')
-            ->select('id', 'elder_user_id', 'family_user_id', 'relationship');
+            ->select('id', 'elder_user_id', 'family_user_id', 'relationship', 'status');
+
+        if ($request->query('status') !== null && $request->query('status') !== '') {
+            $query->where('status', $request->query('status'));
+        }
 
         if ($id !== null && $id !== '') {
             $query->where('id', $id);
@@ -31,6 +35,88 @@ class FamilyLinkController extends Controller
         }
 
         return response()->json($query->get());
+    }
+
+    // 6桁コードで高齢者と連携
+    public function join(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'family_user_id' => 'required|integer|exists:family_users,id',
+            'link_code' => 'required|string|size:6',
+            'relationship' => 'nullable|string|max:255',
+        ]);
+
+        $elder = DB::table('elder_users')
+            ->select('id', 'name')
+            ->where('link_code', $validated['link_code'])
+            ->where('link_code_expires_at', '>', now())
+            ->first();
+
+        if (!$elder) {
+            return response()->json(['message' => '認証コードが一致しないか、期限切れです'], 404);
+        }
+
+        $link = DB::table('family_links')
+            ->where('elder_user_id', $elder->id)
+            ->where('family_user_id', $validated['family_user_id'])
+            ->first();
+
+        if (!$link) {
+            $linkId = DB::table('family_links')->insertGetId([
+                'elder_user_id' => $elder->id,
+                'family_user_id' => $validated['family_user_id'],
+                'relationship' => $validated['relationship'] ?? '家族',
+                'status' => 'pending',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $status = 'pending';
+        } else {
+            $linkId = $link->id;
+            $status = $link->status;
+        }
+
+        return response()->json([
+            'link_id' => $linkId,
+            'status' => $status,
+            'elder_user_id' => $elder->id,
+            'elder_name' => $elder->name,
+        ], 200);
+    }
+
+    // 高齢者が承認(承認後、連携コードは無効化)
+    public function approve(Request $request, int $id): JsonResponse
+    {
+        $link = $this->ownedPending($request, $id);
+        if (!$link) {
+            return response()->json(['message' => '承認待ちの申請がありません'], 404);
+        }
+        DB::table('family_links')->where('id', $id)->update(['status' => 'approved', 'updated_at' => now()]);
+        DB::table('elder_users')->where('id', $link->elder_user_id)->update([
+            'link_code' => null,
+            'link_code_expires_at' => null,
+        ]);
+        return response()->json(['id' => $id, 'status' => 'approved']);
+    }
+
+    // 高齢者が拒否
+    public function reject(Request $request, int $id): JsonResponse
+    {
+        $link = $this->ownedPending($request, $id);
+        if (!$link) {
+            return response()->json(['message' => '承認待ちの申請がありません'], 404);
+        }
+        DB::table('family_links')->where('id', $id)->delete();
+        return response()->json(['id' => $id, 'status' => 'rejected']);
+    }
+
+    private function ownedPending(Request $request, int $id)
+    {
+        return DB::table('family_links')
+            ->where('id', $id)
+            ->where('elder_user_id', (int) $request->input('elder_user_id'))
+            ->where('status', 'pending')
+            ->first();
     }
 
     //登録

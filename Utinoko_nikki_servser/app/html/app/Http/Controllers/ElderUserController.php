@@ -29,6 +29,40 @@ class ElderUserController extends Controller
         return response()->json($user);
     }
 
+    private function newLinkCode(): string
+    {
+        do {
+            $code = (string) random_int(100000, 999999);
+        } while (DB::table('elder_users')->where('link_code', $code)->exists());
+        return $code;
+    }
+
+    // 連携コードの再発行(10分有効)
+    public function issueLinkCode(int $id): JsonResponse
+    {
+        if (!DB::table('elder_users')->where('id', $id)->exists()) {
+            return response()->json(['message' => '高齢者ユーザーが存在しません'], 404);
+        }
+        $code = $this->newLinkCode();
+        DB::table('elder_users')->where('id', $id)->update([
+            'link_code' => $code,
+            'link_code_expires_at' => now()->addMinutes(10),
+            'updated_at' => now(),
+        ]);
+        return response()->json(['link_code' => $code, 'expires_in' => 600]);
+    }
+
+    // 連携コードの削除
+    public function deleteLinkCode(int $id): JsonResponse
+    {
+        DB::table('elder_users')->where('id', $id)->update([
+            'link_code' => null,
+            'link_code_expires_at' => null,
+            'updated_at' => now(),
+        ]);
+        return response()->json(['message' => '認証コードを削除しました']);
+    }
+
     // 高齢者ユーザー登録
     public function store(Request $request): JsonResponse
     {
@@ -38,17 +72,21 @@ class ElderUserController extends Controller
             'firebase_uid' => 'required|string|max:128|unique:elder_users,firebase_uid',
         ]);
 
+        $linkCode = $this->newLinkCode();
+
         // データ登録
         $id = DB::table('elder_users')->insertGetId([
             'name' => $validated['name'],
             'firebase_uid' => $validated['firebase_uid'],
+            'link_code' => $linkCode,
+            'link_code_expires_at' => now()->addMinutes(10),
             'created_at' => now(),
             'updated_at' => now(),
         ]);
 
         // 登録したユーザーを取得
         $user = DB::table('elder_users')
-            ->select('id', 'name', 'firebase_uid')
+            ->select('id', 'name', 'firebase_uid', 'link_code')
             ->where('id', $id)
             ->first();
 

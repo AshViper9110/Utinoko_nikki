@@ -33,7 +33,6 @@ namespace AquaGarden.Presentation
                 return;
             }
 
-            Debug.Log("ごはんをあげました！", this);
         }
 
         // なでるボタン
@@ -54,7 +53,6 @@ namespace AquaGarden.Presentation
             if (petController != null)
                 petController.ReactToPet();
 
-            Debug.Log("なでました！", this);
         }
 
         // 一緒に遊ぶボタン
@@ -75,7 +73,6 @@ namespace AquaGarden.Presentation
             if (petController != null)
                 petController.PlayAction(CatAnimationController.PetAction.Crouch);
 
-            Debug.Log("一緒に遊びました！", this);
         }
     }
 }

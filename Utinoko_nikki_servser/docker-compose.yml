@@ -31,7 +31,7 @@ services:
     image: mysql:8.0  # DockerHubイメージ名を指定
     command: mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     volumes:
-      - ./mysql:/var/lib/mysql   # データベースのファイルをホスト(Windows)に保存(データ消えないようにするため)
+      - ./mysql:/var/lib/mysql    # データベースのファイルをホスト(Windows)に保存(データ消えないようにするため)
       - ./db/my.cnf:/etc/my.cnf  # MySQL設定
     ports:
       - "3306:3306" # ホスト側ポート番号:コンテナ内ポート番号

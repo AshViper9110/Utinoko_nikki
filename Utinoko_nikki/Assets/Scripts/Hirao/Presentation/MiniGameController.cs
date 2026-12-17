@@ -36,6 +36,7 @@ namespace AquaGarden.Presentation
         private int index;
         private int correctChoice;
         private bool waiting;
+        private string questionBase;
 
         private void Start()
         {
@@ -67,8 +68,12 @@ namespace AquaGarden.Presentation
 
         private void ShowChoices<T>(T[] choices)
         {
+            questionBase = questionText.text;
             for (int i = 0; i < choiceButtons.Length; i++)
+            {
                 choiceButtons[i].GetComponentInChildren<TMP_Text>().text = choices[i].ToString();
+                choiceButtons[i].image.color = Color.white;
+            }
         }
 
         // 正解の前後に step きざみの数を並べる（0未満にはしない）
@@ -187,14 +192,20 @@ namespace AquaGarden.Presentation
             if (waiting)
                 return;
 
+            string chosen = choiceButtons[choice].GetComponentInChildren<TMP_Text>().text;
+            int q = questionBase.LastIndexOf('？');
+            if (q >= 0)
+                questionText.text = questionBase.Substring(0, q) + chosen + questionBase.Substring(q + 1);
+
             if (choice != correctChoice)
             {
-                feedbackText.text = "もういちど！";
+                feedbackText.text = "あなたの答え： " + chosen + "\n× ちがいます。もういちど！";
                 return;
             }
 
             waiting = true;
-            feedbackText.text = "せいかい！";
+            choiceButtons[choice].image.color = new Color(0.4f, 0.85f, 0.4f);
+            feedbackText.text = "あなたの答え： " + chosen + "\n○ せいかい！ こたえ： " + chosen;
             StartCoroutine(Next());
         }
 
@@ -212,8 +223,9 @@ namespace AquaGarden.Presentation
             feedbackText.text = string.Empty;
 
             // クリアをplay_logsに記録（game_id = GameType順 + 1）
-            if (playLogApi != null)
-                playLogApi.Send((int)gameType + 1, questionCount);
+            if (playLogApi == null) playLogApi = FindFirstObjectByType<PlayLogApi>();
+            if (playLogApi == null) playLogApi = gameObject.AddComponent<PlayLogApi>();
+            playLogApi.Send((int)gameType + 1, questionCount);
 
             yield return new WaitForSeconds(2f);
 
