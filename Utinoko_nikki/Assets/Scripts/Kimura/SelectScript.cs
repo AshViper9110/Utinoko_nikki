@@ -3,6 +3,8 @@ using System.Net;
 using System.Xml.Linq;
 using UnityEngine;
 using UnityEngine.UI; // LegacyのUIコンポーネントを使うために必要
+using AquaGarden.Api;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 画面を変化させるためのスクリプト
@@ -11,7 +13,7 @@ using UnityEngine.UI; // LegacyのUIコンポーネントを使うために必要
 public class SelectScript : MonoBehaviour
 {
     //API
-    [SerializeField] private ApiManager apiManager;//
+    private GameApiClient apiClient;//Laravel API (found or added at Start)
     
     [System.Serializable]//データを入れる
     public class RegisterRequest
@@ -82,68 +84,29 @@ public class SelectScript : MonoBehaviour
     int initialSelect = 0;//0=未設定｜1=ログイン｜2=新規登録
     int personSelect = 0;//0=未設定｜1=保護者側｜2=高齢者側、判定
 
-    //int randomNumber = Random.Range(100000, 1000000);//6桁のランダムな数字を生成
-    /*int CreateRandomNumber()//6桁のランダムな数字を生成するテンプレート
-    {
-        return Random.Range(100000, 1000000);
-    }*/
-    int randomNumber;//6桁のランダムな数字の保存関数
-    int CreateRandomNumber()//6桁のランダムな数字を生成
-    {
-        int number;
-        string str;
-
-        do
-        {
-            number = Random.Range(100000, 1000000);
-            str = number.ToString();
-
-        } while (
-            // 同じ数字が4回以上ある場合
-            str.GroupBy(c => c).Any(g => g.Count() >= 4)||
-            // 昇順の連番を除外
-            str == "123456" ||
-            str == "234567" ||
-            str == "345678" ||
-            str == "456789" ||
-            //降順の連番を除外
-            str == "543210" ||
-            str == "654321" ||
-            str == "765432" ||
-            str == "876543" ||
-            str == "987654"
-        );
-
-        return number;
-    }
-
     //API
-    public void RegisterElderUser()//高齢者側の登録(仮)
+    static string DeviceUid() => UserSession.GetOrCreateUid();
+
+    public void RegisterElderUser()//高齢者側の登録(連携はタイトルで別に行う)
     {
         UserRegisterRequest request = new UserRegisterRequest();
-
-        // 入力された名前
         request.name = elderName;
-
-        // Firebase未導入のため、現在は仮のUID
-        request.firebase_uid = "test_elder_uid_002";
-
-        // JSONに変換
+        request.firebase_uid = "elder_" + DeviceUid();
         string json = JsonUtility.ToJson(request);
 
-        // 高齢者ユーザー登録API
-        apiManager.Post("elder-user", json,
+        apiClient.Post("elder-user", json,
             (success, body, statusCode) =>
             {
                 if (success)
                 {
                     Debug.Log("高齢者ユーザー登録成功！");
-                    Debug.Log("ステータスコード：" + statusCode);
-                    Debug.Log(body);
+                    UserSession.Save("elder", body);
+                    ElderLinkApproval.Ensure();
 
-                    issuanceCertificationObject.SetActive(false);//N21.高齢者側の認証コード発行画面
+                    issuanceCertificationObject.SetActive(false);//N21.
                     completionObject.SetActive(true);//L50.入力完了画面
                     _TextL50.text = "新規登録が完了しました。";//L50.
+                    Invoke(nameof(GoMenu), 1f);
                 }
                 else
                 {
@@ -153,26 +116,25 @@ public class SelectScript : MonoBehaviour
             });
     }
 
-    public void RegisterFamilyUser()//保護者側の登録(仮)
+    public void RegisterFamilyUser()//保護者側の登録(連携はタイトルで別に行う)
     {
         UserRegisterRequest request = new UserRegisterRequest();
-
-        request.name = name;
-        request.firebase_uid = "test_family_uid_002";
-
+        request.name = familyName;
+        request.firebase_uid = "family_" + DeviceUid();
         string json = JsonUtility.ToJson(request);
 
-        apiManager.Post("family-user", json,
+        apiClient.Post("family-user", json,
             (success, body, statusCode) =>
             {
                 if (success)
                 {
                     Debug.Log("家族ユーザー登録成功！");
-                    Debug.Log(body);
+                    UserSession.Save("family", body);
 
-                    enterCertificationObject.SetActive(false);//N31.保護者側の認証コード入力選択画面
+                    enterCertificationObject.SetActive(false);//N31.
                     completionObject.SetActive(true);//L50.入力完了画面
-
+                    _TextL50.text = "新規登録が完了しました。";//L50.
+                    Invoke(nameof(ReloadTitle), 1f);//連携はタイトルで行う
                 }
                 else
                 {
@@ -182,11 +144,75 @@ public class SelectScript : MonoBehaviour
             });
     }
 
+    //連携(タイトル): 家族が高齢者の認証コードを入力 -> 高齢者が承認
+    [System.Serializable] class JoinResp { public int link_id; public string status; }
+    [System.Serializable] class LinkRow { public int id; public string status; }
+    [System.Serializable] class LinkRows { public LinkRow[] items; }
+
+    void JoinElder()
+    {
+        string json = "{\"family_user_id\":" + UserSession.UserId + ",\"link_code\":\"" + code + "\"}";
+        apiClient.Post("family-link/join", json, (ok, body, status) =>
+        {
+            if (ok)
+            {
+                JoinResp r = JsonUtility.FromJson<JoinResp>(body);
+                if (r != null && r.status == "pending") StartCoroutine(WaitApproval(r.link_id, body));
+                else FinishJoin(body);
+            }
+            else
+            {
+                _ERROR_TextN31.text = "認証コードが一致しないか、期限切れです。";
+                _ERROR_TextN31.enabled = true;
+                enterCertificationObject.SetActive(true);
+                completionObject.SetActive(false);
+            }
+        });
+    }
+
+    void FinishJoin(string body)
+    {
+        UserSession.SaveElderLink(body);
+        enterCertificationObject.SetActive(false);
+        completionObject.SetActive(true);
+        _TextL50.text = "連携が完了しました。";
+        Invoke(nameof(GoMenu), 1f);
+    }
+
+    //家族: 高齢者の承認を待つ(3秒ごと、最大10分)
+    System.Collections.IEnumerator WaitApproval(int linkId, string joinBody)
+    {
+        _ERROR_TextN31.text = "高齢者の承認を待っています...";
+        _ERROR_TextN31.enabled = true;
+        for (int i = 0; i < 200; i++)
+        {
+            yield return new WaitForSeconds(3f);
+            bool done = false; string state = "";
+            apiClient.Get("family-link?id=" + linkId, (ok, b, s) =>
+            {
+                if (ok) { LinkRows rows = JsonUtility.FromJson<LinkRows>("{\"items\":" + b + "}"); state = (rows != null && rows.items != null && rows.items.Length > 0) ? rows.items[0].status : "rejected"; }
+                done = true;
+            });
+            while (!done) yield return null;
+            if (state == "approved") { FinishJoin(joinBody); yield break; }
+            if (state == "rejected") { _ERROR_TextN31.text = "申請が拒否されました。"; yield break; }
+        }
+        _ERROR_TextN31.text = "承認の待ち時間が過ぎました。もう一度お試しください。";
+    }
+
+    public void ReloadTitle() => SceneManager.LoadScene(UserSession.LoginScene);
+
+    public void GoMenu() => SceneManager.LoadScene(UserSession.NextScene);
+
     //Unity
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        apiClient = FindFirstObjectByType<GameApiClient>();
+        if (apiClient == null) apiClient = gameObject.AddComponent<GameApiClient>();
+        if (UserSession.IsReady) { GoMenu(); return; }
+
         mail = null;//入力したメールアドレス
         pass = null;//入力したパスワード
 
@@ -214,8 +240,13 @@ public class SelectScript : MonoBehaviour
 
         completionObject.SetActive(false);//L50.入力完了画面
 
-        randomNumber = CreateRandomNumber();//6桁のランダムな数字を生成
-        Debug.Log(randomNumber);//6桁のランダムな数字を表示
+        //タイトル: 登録済みでまだ連携していない保護者は、認証コード入力へ
+        if (UserSession.HasUser && !UserSession.IsElder)
+        {
+            initialSelectObject.SetActive(false);
+            enterCertificationObject.SetActive(true);
+        }
+
     }
 
     // Update is called once per frame
@@ -322,7 +353,6 @@ public class SelectScript : MonoBehaviour
             completionObject.SetActive(true);//L50.入力完了画面
             _TextL50.text = "ログインが完了しました。";//L50.
 
-            Debug.Log(randomNumber);//6桁のランダムな数字を表示
         }
         if (initialSelect == 2)//新規登録の場合
         {
@@ -334,7 +364,6 @@ public class SelectScript : MonoBehaviour
                 enterNameObject.SetActive(true);//N11.名前、決定/戻るの選択画面
                 _ERROR_TextN11.enabled = false;//エラーテキスト非表示
 
-                Debug.Log(randomNumber);//6桁のランダムな数字を表示
             }
             else if (personSelect == 2)//保護者側の場合
             {
@@ -344,7 +373,6 @@ public class SelectScript : MonoBehaviour
                 enterNameObject.SetActive(true);//N11.名前、決定/戻るの選択画面
                 _ERROR_TextN11.enabled = false;//エラーテキスト非表示
 
-                Debug.Log(randomNumber);//6桁のランダムな数字を表示
             }
         }
 
@@ -368,16 +396,8 @@ public class SelectScript : MonoBehaviour
 
         enterNameObject.SetActive(false);
 
-        if (personSelect == 1)//高齢者側の場合
-        {
-            issuanceCertificationObject.SetActive(true);//N21.高齢者側の認証コード発行画面
-            _Name_Confirmation_Text.text = elderName;
-        }
-        else if (personSelect == 2)//保護者側の場合
-        {
-            enterCertificationObject.SetActive(true);//N31.保護者側の認証コード入力選択画面
-            Debug.Log("FamilyName; " + familyName);
-        }
+        if (personSelect == 1) RegisterElderUser();//高齢者: 登録のみ(連携はタイトルで)
+        else if (personSelect == 2) RegisterFamilyUser();//保護者: 登録のみ(連携はタイトルで)
 
         _ERROR_TextN11.enabled = false;//エラーテキスト非表示
     }
@@ -419,15 +439,8 @@ public class SelectScript : MonoBehaviour
 
             return;
         }
-        else if (inputCode != randomNumber)//認証コードが一致しない場合
-        {
-            _ERROR_TextN31.text = "認証コードが一致していません。";
-            _ERROR_TextN31.enabled = true;
 
-            return;
-        }
-
-        RegisterFamilyUser();
+        if (UserSession.HasUser) JoinElder();//コードの照合はサーバーで行う
 
         _Content_Confirmation_Text.text = code;//次の場面で表示される確認画面のテキストを、入力した認証コードに変更
 
@@ -461,7 +474,7 @@ public class SelectScript : MonoBehaviour
     //サーバー側
     public void TestApiButton()
     {
-        apiManager.Get("games", (success, body, statusCode) =>
+        apiClient.Get("games", (success, body, statusCode) =>
         {
             if (success)
             {
