@@ -6,7 +6,7 @@ using AquaGarden.Api;
 
 /// <summary>
 /// Elder side family link UI (built at runtime, shown in every scene while an elder is logged in):
-///  - bottom-right "家族と連携" button -> issues a 6-digit code (server side, 10 min) and shows it
+///  - bottom-right "家族と連携" button -> issues a 6-digit code (server side, 30 min) and shows it
 ///  - a family member enters the code -> a confirmation dialog asks whether to allow it
 ///  - allow -> the link is complete (the code is consumed on the server)
 /// </summary>
@@ -28,6 +28,7 @@ public class ElderLinkApproval : MonoBehaviour
     Row pending;
     string code = "";
     float codeExpiresAt;
+    int codeOwner;
     bool showCode, busy;
     string error = "";
     float nextPoll, toastUntil;
@@ -107,7 +108,8 @@ public class ElderLinkApproval : MonoBehaviour
     void OpenCodePanel()
     {
         showCode = true;
-        IssueCode();
+        // reuse the still valid code: issuing a new one would invalidate what the family was told
+        if (string.IsNullOrEmpty(code) || codeOwner != UserSession.UserId || Time.unscaledTime >= codeExpiresAt) IssueCode();
     }
 
     void IssueCode()
@@ -120,18 +122,17 @@ public class ElderLinkApproval : MonoBehaviour
             CodeDto dto = ok ? JsonUtility.FromJson<CodeDto>(body) : null;
             if (dto == null || string.IsNullOrEmpty(dto.link_code)) { error = "コードを作成できませんでした。通信を確認してください"; return; }
             code = dto.link_code;
+            codeOwner = UserSession.UserId;
             codeExpiresAt = Time.unscaledTime + (dto.expires_in > 0 ? dto.expires_in : 1800);
             UserSession.SetLinkCode(code);
             nextPoll = 0f;
         });
     }
 
-    // closing also deletes the code on the server
+    // closing only hides the panel; the code stays valid until it expires or a link is approved
     void CloseCodePanel()
     {
-        showCode = false; code = "";
-        UserSession.SetLinkCode("");
-        if (Api() != null) Api().Delete("elder-user/" + UserSession.UserId + "/link-code", (ok, b, s) => { });
+        showCode = false;
     }
 
     void Decide(bool approve)
