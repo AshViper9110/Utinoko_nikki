@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Wata/WataScene.unity
+    guid: b1f68db78c8741f41ab12bb489bf5d49
+  - enabled: 1
     path: Assets/Scenes/Hirao/MenuScene.unity
     guid: b3d8f1a64c2e4975a0e6d9c7f2b14a38
   - enabled: 1
