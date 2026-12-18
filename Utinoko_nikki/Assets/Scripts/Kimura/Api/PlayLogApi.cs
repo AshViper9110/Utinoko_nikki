@@ -1,6 +1,8 @@
 using System;
 using AquaGarden.Systems;
+using AquaGarden.Api;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// API: ゲーム結果を play_logs (POST /api/play-log) に記録する
@@ -8,7 +10,7 @@ using UnityEngine;
 /// </summary>
 public class PlayLogApi : MonoBehaviour
 {
-    [SerializeField] private ApiManager apiManager;
+    [FormerlySerializedAs("apiManager")] [SerializeField] private GameApiClient apiClient;
 
     [Serializable]
     private class PlayLogRequest
@@ -23,12 +25,12 @@ public class PlayLogApi : MonoBehaviour
     {
         int elderUserId = TestIdentity.ResolveElderUserId();
 
-        if (apiManager == null)
-            apiManager = FindFirstObjectByType<ApiManager>();
+        if (apiClient == null)
+            apiClient = FindFirstObjectByType<GameApiClient>();
 
-        if (apiManager == null || elderUserId <= 0)
+        if (apiClient == null || elderUserId <= 0)
         {
-            Debug.LogWarning("[PlayLog] ApiManagerまたはユーザーIDが未設定です。");
+            Debug.LogWarning("[PlayLog] GameApiClientまたはユーザーIDが未設定です。");
             onComplete?.Invoke(false);
             return;
         }
@@ -40,7 +42,7 @@ public class PlayLogApi : MonoBehaviour
             score = score
         });
 
-        apiManager.Post("play-log", json, (ok, body, status) =>
+        apiClient.Post("play-log", json, (ok, body, status) =>
         {
             if (!ok) Debug.LogWarning("[PlayLog] 記録失敗: " + body);
             onComplete?.Invoke(ok);

@@ -138,3 +138,5 @@ InitTestScene*.unity*
 # Firebase generated local repository
 /Utinoko_nikki/Assets/GeneratedLocalRepo/
 /Utinoko_nikki/Assets/GeneratedLocalRepo.meta
+# Unity test client build
+/Utinoko_nikki/Build/

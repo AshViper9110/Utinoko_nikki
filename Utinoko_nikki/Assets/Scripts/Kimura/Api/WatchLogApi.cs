@@ -1,6 +1,8 @@
 using System;
 using AquaGarden.Systems;
+using AquaGarden.Api;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
 /// API: 動画視聴を watch_logs (POST /api/watch-logs) に記録する。
@@ -8,7 +10,7 @@ using UnityEngine;
 /// </summary>
 public class WatchLogApi : MonoBehaviour
 {
-    [SerializeField] private ApiManager apiManager;
+    [FormerlySerializedAs("apiManager")] [SerializeField] private GameApiClient apiClient;
 
     [Serializable] private class VideoRow { public int id; public string url; }
     [Serializable] private class VideoList { public VideoRow[] items; }
@@ -16,18 +18,18 @@ public class WatchLogApi : MonoBehaviour
 
     public void Send(string videoUrl, Action<bool> onComplete = null)
     {
-        if (apiManager == null)
-            apiManager = FindFirstObjectByType<ApiManager>();
+        if (apiClient == null)
+            apiClient = FindFirstObjectByType<GameApiClient>();
 
         int elderUserId = TestIdentity.ResolveElderUserId();
-        if (apiManager == null || elderUserId <= 0)
+        if (apiClient == null || elderUserId <= 0)
         {
-            Debug.LogWarning("[WatchLog] ApiManagerまたはユーザーIDが未設定です。");
+            Debug.LogWarning("[WatchLog] GameApiClientまたはユーザーIDが未設定です。");
             onComplete?.Invoke(false);
             return;
         }
 
-        apiManager.Get("videos", (ok, body, status) =>
+        apiClient.Get("videos", (ok, body, status) =>
         {
             int videoId = ok ? FindVideoId(body, videoUrl) : 0;
             if (videoId <= 0)
@@ -43,7 +45,7 @@ public class WatchLogApi : MonoBehaviour
                 videos_id = videoId
             });
 
-            apiManager.Post("watch-logs", json, (ok2, body2, status2) =>
+            apiClient.Post("watch-logs", json, (ok2, body2, status2) =>
             {
                 if (!ok2) Debug.LogWarning("[WatchLog] 記録失敗: " + body2);
                 onComplete?.Invoke(ok2);

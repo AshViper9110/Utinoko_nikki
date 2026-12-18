@@ -3,6 +3,8 @@ using System.Net;
 using System.Xml.Linq;
 using UnityEngine;
 using UnityEngine.UI; // LegacyのUIコンポーネントを使うために必要
+using AquaGarden.Api;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// 画面を変化させるためのスクリプト
@@ -11,7 +13,7 @@ using UnityEngine.UI; // LegacyのUIコンポーネントを使うために必要
 public class SelectScript : MonoBehaviour
 {
     //API
-    [SerializeField] private ApiManager apiManager;//
+    private GameApiClient apiClient;//Laravel API (found or added at Start)
     
     [System.Serializable]//データを入れる
     public class RegisterRequest
@@ -49,25 +51,27 @@ public class SelectScript : MonoBehaviour
     [SerializeField] InputField _InputNameField;//名前入力(高齢者側/保護者側共通)
     [SerializeField] Text _NameText;//
 
-    //public GameObject initialSelectObject;//
-    [SerializeField] GameObject initialSelectObject;//00.保護者側/高齢者側の選択画面
-    [SerializeField] GameObject addressObject;//01.アドレスの入力画面
+    [SerializeField] GameObject initialSelectObject;//L00.ログイン/新規登録の選択画面
+    [SerializeField] GameObject personSelectObject;//N00.保護者側/高齢者側の選択画面
+    [SerializeField] GameObject addressObject;//L01.アドレスの入力画面
 
-    [SerializeField] GameObject enterNameObject;//11.名前、決定/戻るの選択画面
-    [SerializeField] GameObject issuanceCertificationObject;//21.高齢者側の認証コード発行画面
-    [SerializeField] GameObject enterCertificationObject;//31.保護者側の認証コード入力選択画面
+    [SerializeField] GameObject enterNameObject;//L11.名前、決定/戻るの選択画面
+    [SerializeField] GameObject issuanceCertificationObject;//N21.高齢者側の認証コード発行画面
+    [SerializeField] GameObject enterCertificationObject;//N31.保護者側の認証コード入力選択画面
 
-    [SerializeField] GameObject confirmationSelectObject;//40.確認事項、決定/キャンセルの選択画面
-    [SerializeField] GameObject completionObject;//50.入力完了画面
+    [SerializeField] GameObject confirmationSelectObject;//N40.確認事項、決定/キャンセルの選択画面
+    [SerializeField] GameObject completionObject;//L50.入力完了画面
 
-    [SerializeField] Text _InputName_Text;//名前入力画面のタイトル(11.)
-    [SerializeField] Text _ERROR_Text01;//「メールアドレス」と「パスワード」を入力すべきと表示するためのエラーテキスト
-    [SerializeField] Text _ERROR_Text11;//「名前」を入力すべきと表示するためのエラーテキスト
+    [SerializeField] Text _InputName_Text;//名前入力画面のタイトル(N11.)
+    [SerializeField] Text _DecisionName_Button_Text;//ログイン｜新規登録ボタンのテキスト(L01.)
+    [SerializeField] Text _ERROR_TextL01;//「メールアドレス」と「パスワード」を入力すべきと表示するためのエラーテキスト
+    [SerializeField] Text _ERROR_TextN11;//「名前」を入力すべきと表示するためのエラーテキスト
     [SerializeField] Text _Name_Confirmation_Text;//ゲーム内の名前の入力内容を表示するためのテキスト
-    [SerializeField] Text _ERROR_Text31;//「認証コード」を入力すべきと表示するためのエラーテキスト
+    [SerializeField] Text _ERROR_TextN31;//「認証コード」を入力すべきと表示するためのエラーテキスト
 
-    [SerializeField] Text _Text40;//40.確認事項、決定/キャンセルの選択画面…で使用するテキスト
+    [SerializeField] Text _TextN40;//N40.確認事項、決定/キャンセルの選択画面…で使用するテキスト
     [SerializeField] Text _Content_Confirmation_Text;//確認事項時の、入力内容を表示するためのテキスト
+    [SerializeField] Text _TextL50;//L50.入力完了画面(ログイン｜新規登録)…で使用するテキスト
 
     string mail = null;//入力したメールアドレス(Gmail)
     string pass = null;//入力したパスワード(password)
@@ -77,69 +81,32 @@ public class SelectScript : MonoBehaviour
     string elderName = null;//高齢者側の名前
     string familyName = null;//保護者側の名前
 
-    int initialSelect = 0;//0=未設定/1=保護者側/2=高齢者側、判定
-
-    //int randomNumber = Random.Range(100000, 1000000);//6桁のランダムな数字を生成
-    /*int CreateRandomNumber()//6桁のランダムな数字を生成するテンプレート
-    {
-        return Random.Range(100000, 1000000);
-    }*/
-    int randomNumber;//6桁のランダムな数字の保存関数
-    int CreateRandomNumber()//6桁のランダムな数字を生成
-    {
-        int number;
-        string str;
-
-        do
-        {
-            number = Random.Range(100000, 1000000);
-            str = number.ToString();
-
-        } while (
-            // 同じ数字が4回以上ある場合
-            str.GroupBy(c => c).Any(g => g.Count() >= 4)||
-            // 昇順の連番を除外
-            str == "123456" ||
-            str == "234567" ||
-            str == "345678" ||
-            str == "456789" ||
-            //降順の連番を除外
-            str == "543210" ||
-            str == "654321" ||
-            str == "765432" ||
-            str == "876543" ||
-            str == "987654"
-        );
-
-        return number;
-    }
+    int initialSelect = 0;//0=未設定｜1=ログイン｜2=新規登録
+    int personSelect = 0;//0=未設定｜1=保護者側｜2=高齢者側、判定
 
     //API
-    public void RegisterElderUser()//高齢者側の登録(仮)
+    static string DeviceUid() => UserSession.GetOrCreateUid();
+
+    public void RegisterElderUser()//高齢者側の登録(連携はタイトルで別に行う)
     {
         UserRegisterRequest request = new UserRegisterRequest();
-
-        // 入力された名前
         request.name = elderName;
-
-        // Firebase未導入のため、現在は仮のUID
-        request.firebase_uid = "test_elder_uid_002";
-
-        // JSONに変換
+        request.firebase_uid = "elder_" + DeviceUid();
         string json = JsonUtility.ToJson(request);
 
-        // 高齢者ユーザー登録API
-        apiManager.Post("elder-user", json,
+        apiClient.Post("elder-user", json,
             (success, body, statusCode) =>
             {
                 if (success)
                 {
                     Debug.Log("高齢者ユーザー登録成功！");
-                    Debug.Log("ステータスコード：" + statusCode);
-                    Debug.Log(body);
+                    UserSession.Save("elder", body);
+                    ElderLinkApproval.Ensure();
 
-                    issuanceCertificationObject.SetActive(false);//21.高齢者側の認証コード発行画面
-                    completionObject.SetActive(true);//50.入力完了画面
+                    issuanceCertificationObject.SetActive(false);//N21.
+                    completionObject.SetActive(true);//L50.入力完了画面
+                    _TextL50.text = "新規登録が完了しました。";//L50.
+                    Invoke(nameof(GoMenu), 1f);
                 }
                 else
                 {
@@ -149,26 +116,25 @@ public class SelectScript : MonoBehaviour
             });
     }
 
-    public void RegisterFamilyUser()//保護者側の登録(仮)
+    public void RegisterFamilyUser()//保護者側の登録(連携はタイトルで別に行う)
     {
         UserRegisterRequest request = new UserRegisterRequest();
-
-        request.name = name;
-        request.firebase_uid = "test_family_uid_002";
-
+        request.name = familyName;
+        request.firebase_uid = "family_" + DeviceUid();
         string json = JsonUtility.ToJson(request);
 
-        apiManager.Post("family-user", json,
+        apiClient.Post("family-user", json,
             (success, body, statusCode) =>
             {
                 if (success)
                 {
                     Debug.Log("家族ユーザー登録成功！");
-                    Debug.Log(body);
+                    UserSession.Save("family", body);
 
-                    enterCertificationObject.SetActive(false);//31.保護者側の認証コード入力選択画面
-                    completionObject.SetActive(true);////50.入力完了画面
-
+                    enterCertificationObject.SetActive(false);//N31.
+                    completionObject.SetActive(true);//L50.入力完了画面
+                    _TextL50.text = "新規登録が完了しました。";//L50.
+                    Invoke(nameof(ReloadTitle), 1f);//連携はタイトルで行う
                 }
                 else
                 {
@@ -178,11 +144,75 @@ public class SelectScript : MonoBehaviour
             });
     }
 
+    //連携(タイトル): 家族が高齢者の認証コードを入力 -> 高齢者が承認
+    [System.Serializable] class JoinResp { public int link_id; public string status; }
+    [System.Serializable] class LinkRow { public int id; public string status; }
+    [System.Serializable] class LinkRows { public LinkRow[] items; }
+
+    void JoinElder()
+    {
+        string json = "{\"family_user_id\":" + UserSession.UserId + ",\"link_code\":\"" + code + "\"}";
+        apiClient.Post("family-link/join", json, (ok, body, status) =>
+        {
+            if (ok)
+            {
+                JoinResp r = JsonUtility.FromJson<JoinResp>(body);
+                if (r != null && r.status == "pending") StartCoroutine(WaitApproval(r.link_id, body));
+                else FinishJoin(body);
+            }
+            else
+            {
+                _ERROR_TextN31.text = "認証コードが一致しないか、期限切れです。";
+                _ERROR_TextN31.enabled = true;
+                enterCertificationObject.SetActive(true);
+                completionObject.SetActive(false);
+            }
+        });
+    }
+
+    void FinishJoin(string body)
+    {
+        UserSession.SaveElderLink(body);
+        enterCertificationObject.SetActive(false);
+        completionObject.SetActive(true);
+        _TextL50.text = "連携が完了しました。";
+        Invoke(nameof(GoMenu), 1f);
+    }
+
+    //家族: 高齢者の承認を待つ(3秒ごと、最大10分)
+    System.Collections.IEnumerator WaitApproval(int linkId, string joinBody)
+    {
+        _ERROR_TextN31.text = "高齢者の承認を待っています...";
+        _ERROR_TextN31.enabled = true;
+        for (int i = 0; i < 200; i++)
+        {
+            yield return new WaitForSeconds(3f);
+            bool done = false; string state = "";
+            apiClient.Get("family-link?id=" + linkId, (ok, b, s) =>
+            {
+                if (ok) { LinkRows rows = JsonUtility.FromJson<LinkRows>("{\"items\":" + b + "}"); state = (rows != null && rows.items != null && rows.items.Length > 0) ? rows.items[0].status : "rejected"; }
+                done = true;
+            });
+            while (!done) yield return null;
+            if (state == "approved") { FinishJoin(joinBody); yield break; }
+            if (state == "rejected") { _ERROR_TextN31.text = "申請が拒否されました。"; yield break; }
+        }
+        _ERROR_TextN31.text = "承認の待ち時間が過ぎました。もう一度お試しください。";
+    }
+
+    public void ReloadTitle() => SceneManager.LoadScene(UserSession.LoginScene);
+
+    public void GoMenu() => SceneManager.LoadScene(UserSession.NextScene);
+
     //Unity
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        apiClient = FindFirstObjectByType<GameApiClient>();
+        if (apiClient == null) apiClient = gameObject.AddComponent<GameApiClient>();
+        if (UserSession.IsReady) { GoMenu(); return; }
+
         mail = null;//入力したメールアドレス
         pass = null;//入力したパスワード
 
@@ -190,27 +220,33 @@ public class SelectScript : MonoBehaviour
         elderName = null;//高齢者側の名前
         familyName = null;//保護者側の名前
 
-        initialSelect = 0;//0=未設定/1=保護者側/2=高齢者側、判定
+        personSelect = 0;//0=未設定/1=保護者側/2=高齢者側、判定
 
-        initialSelectObject.SetActive(true);//00.保護者側/高齢者側の選択画面
+        initialSelectObject.SetActive(true);//L00.ログイン/新規登録の選択画面
+        personSelectObject.SetActive(false);//N00.保護者側/高齢者側の選択画面
 
-        addressObject.SetActive(false);//01.アドレスの入力画面
-        _ERROR_Text01.enabled = false;//エラーテキスト非表示
+        addressObject.SetActive(false);//L01.アドレスの入力画面
+        _ERROR_TextL01.enabled = false;//エラーテキスト非表示
 
-        enterNameObject.SetActive(false);//11.名前、決定/戻るの選択画面
-        _ERROR_Text11.enabled = false;//エラーテキスト非表示
+        enterNameObject.SetActive(false);//N11.名前、決定/戻るの選択画面
+        _ERROR_TextN11.enabled = false;//エラーテキスト非表示
 
-        issuanceCertificationObject.SetActive(false);//21.高齢者側の認証コード発行画面
+        issuanceCertificationObject.SetActive(false);//N21.高齢者側の認証コード発行画面
 
-        enterCertificationObject.SetActive(false);//31.保護者側の認証コード入力選択画面
-        _ERROR_Text31.enabled = false;//エラーテキスト非表示
+        enterCertificationObject.SetActive(false);//N31.保護者側の認証コード入力選択画面
+        _ERROR_TextN31.enabled = false;//エラーテキスト非表示
 
-        confirmationSelectObject.SetActive(false);//40.確認事項、決定/キャンセルの選択画面
+        confirmationSelectObject.SetActive(false);//N40.確認事項、決定/キャンセルの選択画面
 
-        completionObject.SetActive(false);//50.入力完了画面
+        completionObject.SetActive(false);//L50.入力完了画面
 
-        randomNumber = CreateRandomNumber();//6桁のランダムな数字を生成
-        Debug.Log(randomNumber);//6桁のランダムな数字を表示
+        //タイトル: 登録済みでまだ連携していない保護者は、認証コード入力へ
+        if (UserSession.HasUser && !UserSession.IsElder)
+        {
+            initialSelectObject.SetActive(false);
+            enterCertificationObject.SetActive(true);
+        }
+
     }
 
     // Update is called once per frame
@@ -244,74 +280,100 @@ public class SelectScript : MonoBehaviour
     {
         string inputNameString = _InputNameField.text;
 
-        if (initialSelect == 1)//高齢者側の場合
+        if (personSelect == 1)//高齢者側の場合
         {
             elderName = inputNameString;
             Debug.Log("ElderName; " + elderName);
         }
-        else if (initialSelect == 2)//保護者側の場合
+        else if (personSelect == 2)//保護者側の場合
         {
             familyName = inputNameString;
             Debug.Log("FamilyName; " + familyName);
         }
     }
 
-    public void ElderButton()//高齢者側ボタン
+    public void LogInButton()//ログインボタン
     {
-        initialSelectObject.SetActive(false);//00.保護者側/高齢者側の選択画面
+        initialSelectObject.SetActive(false);//L00.ログイン/新規登録の選択画面
         initialSelect = 1;
-        addressObject.SetActive(true);//01.アドレスの入力画面
+        addressObject.SetActive(true);//L01.アドレスの入力画面
+        _DecisionName_Button_Text.text = "ログイン";
 
-        Debug.Log(initialSelect);
+        Debug.Log(personSelect);
+    }
+    public void NewRegistrationButton()//新規登録ボタン
+    {
+        initialSelectObject.SetActive(false);//L00.ログイン/新規登録の選択画面
+        initialSelect = 2;
+        personSelectObject.SetActive(true);//N00.保護者側/高齢者側の選択画面
+        _DecisionName_Button_Text.text = "新規登録";
+
+        Debug.Log(personSelect);
     }
 
+    public void ElderButton()//高齢者側ボタン
+    {
+        personSelectObject.SetActive(false);//N00.保護者側/高齢者側の選択画面
+        personSelect = 1;
+        addressObject.SetActive(true);//L01.アドレスの入力画面
+
+        Debug.Log(personSelect);
+    }
     public void FamilyButton()//保護者側ボタン
     {
-        initialSelectObject.SetActive(false);//00.保護者側/高齢者側の選択画面
-        initialSelect = 2;
-        addressObject.SetActive(true);//01.アドレスの入力画面
+        personSelectObject.SetActive(false);//N00.保護者側/高齢者側の選択画面
+        personSelect = 2;
+        addressObject.SetActive(true);//L01.アドレスの入力画面
 
-        Debug.Log(initialSelect);
+        Debug.Log(personSelect);
     }
 
     public void DecisionAddressButton()//アドレス決定ボタン
     {
         if (mail == null | mail == "")//記入なしの場合
         {
-            _ERROR_Text01.text = "メールアドレスを入力してください。";
-            _ERROR_Text01.enabled = true;//エラーテキスト表示
+            _ERROR_TextL01.text = "メールアドレスを入力してください。";
+            _ERROR_TextL01.enabled = true;//エラーテキスト表示
             //Debug.Log("mail を入力してください。");
 
             return;
         }
         if (pass == null | pass == "")//記入なしの場合
         {
-            _ERROR_Text01.text = "パスワードを入力してください。";
-            _ERROR_Text01.enabled = true;//エラーテキスト表示
+            _ERROR_TextL01.text = "パスワードを入力してください。";
+            _ERROR_TextL01.enabled = true;//エラーテキスト表示
             //Debug.Log("pass を入力してください。");
 
             return;
         }
 
-        if (initialSelect == 1)//高齢者側の場合
+        if (initialSelect == 1)//ログインの場合
         {
-            _InputName_Text.text = "ゲーム内で使用する\nお名前を入力してください。";//11.
+            addressObject.SetActive(false);//L01.アドレスの入力画面
+            completionObject.SetActive(true);//L50.入力完了画面
+            _TextL50.text = "ログインが完了しました。";//L50.
 
-            addressObject.SetActive(false);//01.アドレスの入力画面
-            enterNameObject.SetActive(true);//11.名前、決定/戻るの選択画面
-            _ERROR_Text11.enabled = false;//エラーテキスト非表示
-
-            Debug.Log(randomNumber);//6桁のランダムな数字を表示
         }
-        else if (initialSelect == 2)//保護者側の場合
+        if (initialSelect == 2)//新規登録の場合
         {
-            _InputName_Text.text = "あなたのお名前を\nフルネームで入力してください。";//11.
+            if (personSelect == 1)//高齢者側の場合
+            {
+                _InputName_Text.text = "ゲーム内で使用する\nお名前を入力してください。";//N11.
 
-            addressObject.SetActive(false);//01.アドレスの入力画面
-            enterNameObject.SetActive(true);//11.名前、決定/戻るの選択画面
-            _ERROR_Text11.enabled = false;//エラーテキスト非表示
+                addressObject.SetActive(false);//L01.アドレスの入力画面
+                enterNameObject.SetActive(true);//N11.名前、決定/戻るの選択画面
+                _ERROR_TextN11.enabled = false;//エラーテキスト非表示
 
-            Debug.Log(randomNumber);//6桁のランダムな数字を表示
+            }
+            else if (personSelect == 2)//保護者側の場合
+            {
+                _InputName_Text.text = "あなたのお名前を\nフルネームで入力してください。";//N11.
+
+                addressObject.SetActive(false);//L01.アドレスの入力画面
+                enterNameObject.SetActive(true);//N11.名前、決定/戻るの選択画面
+                _ERROR_TextN11.enabled = false;//エラーテキスト非表示
+
+            }
         }
 
     }
@@ -319,49 +381,41 @@ public class SelectScript : MonoBehaviour
     public void DecisionNameButton()//名前決定ボタン
     {
         // 名前の入力チェック
-        if (initialSelect == 1 && string.IsNullOrWhiteSpace(elderName))
+        if (personSelect == 1 && string.IsNullOrWhiteSpace(elderName))
         {
-            _ERROR_Text11.text = "名前を入力してください。";
-            _ERROR_Text11.enabled = true;//エラーテキスト表示
+            _ERROR_TextN11.text = "名前を入力してください。";
+            _ERROR_TextN11.enabled = true;//エラーテキスト表示
             return;
         }
-        else if (initialSelect == 2 && string.IsNullOrWhiteSpace(familyName))
+        else if (personSelect == 2 && string.IsNullOrWhiteSpace(familyName))
         {
-            _ERROR_Text11.text = "名前を入力してください。";
-            _ERROR_Text11.enabled = true;//エラーテキスト表示
+            _ERROR_TextN11.text = "名前を入力してください。";
+            _ERROR_TextN11.enabled = true;//エラーテキスト表示
             return;
         }
 
         enterNameObject.SetActive(false);
 
-        if (initialSelect == 1)//高齢者側の場合
-        {
-            issuanceCertificationObject.SetActive(true);//21.高齢者側の認証コード発行画面
-            _Name_Confirmation_Text.text = elderName;
-        }
-        else if (initialSelect == 2)//保護者側の場合
-        {
-            enterCertificationObject.SetActive(true);//31.保護者側の認証コード入力選択画面
-            Debug.Log("FamilyName; " + familyName);
-        }
+        if (personSelect == 1) RegisterElderUser();//高齢者: 登録のみ(連携はタイトルで)
+        else if (personSelect == 2) RegisterFamilyUser();//保護者: 登録のみ(連携はタイトルで)
 
-        _ERROR_Text11.enabled = false;//エラーテキスト非表示
+        _ERROR_TextN11.enabled = false;//エラーテキスト非表示
     }
 
-    public void ReturnElderNameButton()//名前から戻るボタン
+    public void ReturnNameButton()//名前から戻るボタン
     {
-        enterNameObject.SetActive(false);//11.名前、決定/戻るの選択画面
-        addressObject.SetActive(true);//01.アドレスの入力画面
-        _ERROR_Text01.enabled = false;//エラーテキスト非表示
+        enterNameObject.SetActive(false);//N11.名前、決定/戻るの選択画面
+        addressObject.SetActive(true);//L01.アドレスの入力画面
+        _ERROR_TextL01.enabled = false;//エラーテキスト非表示
     }
 
     public void ReturnCertificationButton()//認証コードから戻るボタン
     {
-        enterCertificationObject.SetActive(false);//31.保護者側の認証コード入力選択画面
-        addressObject.SetActive(true);//01.アドレスの入力画面
-        _ERROR_Text01.enabled = false;//エラーテキスト非表示
+        enterCertificationObject.SetActive(false);//N31.保護者側の認証コード入力選択画面
+        addressObject.SetActive(true);//L01.アドレスの入力画面
+        _ERROR_TextL01.enabled = false;//エラーテキスト非表示
 
-        Debug.Log(initialSelect);
+        Debug.Log(personSelect);
     }
 
     public void IssuanceCertificationButton()//認証コードを仮定して次へ進むボタン
@@ -373,52 +427,46 @@ public class SelectScript : MonoBehaviour
     {
         if (code == null | code == "")//記入なしの場合
         {
-            _ERROR_Text31.text = "認証コードを入力してください。";
-            _ERROR_Text31.enabled = true;//エラーテキスト表示
+            _ERROR_TextN31.text = "認証コードを入力してください。";
+            _ERROR_TextN31.enabled = true;//エラーテキスト表示
 
             return;
         }
         else if (!int.TryParse(code, out int inputCode))//文字列などを intに変換するためのメソッド
         {
-            _ERROR_Text31.text = "数字を入力してください。";
-            _ERROR_Text31.enabled = true;
-
-            return;
-        }
-        else if (inputCode != randomNumber)//認証コードが一致しない場合
-        {
-            _ERROR_Text31.text = "認証コードが一致していません。";
-            _ERROR_Text31.enabled = true;
+            _ERROR_TextN31.text = "数字を入力してください。";
+            _ERROR_TextN31.enabled = true;
 
             return;
         }
 
-        RegisterFamilyUser();
+        if (UserSession.HasUser) JoinElder();//コードの照合はサーバーで行う
 
         _Content_Confirmation_Text.text = code;//次の場面で表示される確認画面のテキストを、入力した認証コードに変更
 
-        _Text40.text = "こちらのゲーム内の名前で\n間違いないですか？";
+        _TextN40.text = "こちらのゲーム内の名前で\n間違いないですか？";
     }
 
     public void DecisionButton()//決定ボタン
     {
-        confirmationSelectObject.SetActive(false);//40.確認事項、決定/キャンセルの選択画面
-        completionObject.SetActive(true);//50.入力完了画面
+        confirmationSelectObject.SetActive(false);//N40.確認事項、決定/キャンセルの選択画面
+        completionObject.SetActive(true);//L50.入力完了画面
+        _TextL50.text = "新規登録が完了しました。";//L50.
     }
 
     public void CancelButton()//やり直すボタン
     {
-        if (initialSelect == 1)//高齢者側の場合
+        if (personSelect == 1)//高齢者側の場合
         {
-            confirmationSelectObject.SetActive(false);//40.確認事項、決定/キャンセルの選択画面
-            enterNameObject.SetActive(true);//11.名前、決定/戻るの選択画面
-            _ERROR_Text11.enabled = false;//エラーテキスト非表示
+            confirmationSelectObject.SetActive(false);//N40.確認事項、決定/キャンセルの選択画面
+            enterNameObject.SetActive(true);//N11.名前、決定/戻るの選択画面
+            _ERROR_TextN11.enabled = false;//エラーテキスト非表示
         }
-        else if (initialSelect == 2)//保護者側の場合
+        else if (personSelect == 2)//保護者側の場合
         {
-            confirmationSelectObject.SetActive(false);//40.確認事項、決定/キャンセルの選択画面
-            enterCertificationObject.SetActive(true);//31.保護者側の認証コード入力選択画面
-            _ERROR_Text31.enabled = false;//エラーテキスト非表示
+            confirmationSelectObject.SetActive(false);//N40.確認事項、決定/キャンセルの選択画面
+            enterCertificationObject.SetActive(true);//N31.保護者側の認証コード入力選択画面
+            _ERROR_TextN31.enabled = false;//エラーテキスト非表示
         }
 
     }
@@ -426,7 +474,7 @@ public class SelectScript : MonoBehaviour
     //サーバー側
     public void TestApiButton()
     {
-        apiManager.Get("games", (success, body, statusCode) =>
+        apiClient.Get("games", (success, body, statusCode) =>
         {
             if (success)
             {

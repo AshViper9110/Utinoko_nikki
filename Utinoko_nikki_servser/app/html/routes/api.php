@@ -12,6 +12,8 @@ Route::get('/items', [Controllers\ItemController::class, 'index']);
 
 Route::get('/elder-user', [Controllers\ElderUserController::class, 'index']);
 Route::post('/elder-user', [Controllers\ElderUserController::class, 'store']);
+Route::post('/elder-user/{id}/link-code', [Controllers\ElderUserController::class, 'issueLinkCode']);
+Route::delete('/elder-user/{id}/link-code', [Controllers\ElderUserController::class, 'deleteLinkCode']);
 Route::put('/elderUser/{id}', [Controllers\ElderUserController::class, 'update']);
 Route::delete('/elderUser/{id}', [Controllers\ElderUserController::class, 'destroy']);
 
@@ -22,6 +24,9 @@ Route::delete('/familyUser/{id}', [Controllers\FamilyUserController::class, 'des
 
 Route::get('/family-link', [Controllers\FamilyLinkController::class, 'index']);
 Route::post('/family-link', [Controllers\FamilyLinkController::class, 'store']);
+Route::post('/family-link/join', [Controllers\FamilyLinkController::class, 'join'])->middleware('throttle:5,1');
+Route::post('/family-link/{id}/approve', [Controllers\FamilyLinkController::class, 'approve']);
+Route::post('/family-link/{id}/reject', [Controllers\FamilyLinkController::class, 'reject']);
 Route::put('/familyLink/{id}', [Controllers\FamilyLinkController::class, 'update']);
 Route::delete('/familyLink/{id}', [Controllers\FamilyLinkController::class, 'destroy']);
 
