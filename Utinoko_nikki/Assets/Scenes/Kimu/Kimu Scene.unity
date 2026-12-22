@@ -3508,7 +3508,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1021006760
 Transform:
   m_ObjectHideFlags: 0
@@ -5904,7 +5904,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u9AD8\u9F62\u8005 \u307E\u305F\u306F \u4FDD\u8B77\u8005\u5074\u306E\n\u304A\u540D\u524D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002\n"
+  m_Text: "\u9AD8\u9F62\u8005 \u307E\u305F\u306F \u4FDD\u8B77\u8005\u5074\u306E\n\u304A\u540D\u524D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
 --- !u!222 &1643897372
 CanvasRenderer:
   m_ObjectHideFlags: 0
