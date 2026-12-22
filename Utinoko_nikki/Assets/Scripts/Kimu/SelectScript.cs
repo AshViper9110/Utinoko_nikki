@@ -435,14 +435,14 @@ public class SelectScript : MonoBehaviour
         _ERROR_TextL01.enabled = false;//エラーテキスト非表示
     }
 
-    public void ReturnCertificationButton()//認証コードから戻るボタン
+    /*public void ReturnCertificationButton()//認証コードから戻るボタン
     {
         enterCertificationObject.SetActive(false);//N31.保護者側の認証コード入力選択画面
         accountObject.SetActive(true);//L01.アカウントの入力画面
         _ERROR_TextL01.enabled = false;//エラーテキスト非表示
 
         Debug.Log(personSelect);
-    }
+    }*/
 
     public void IssuanceCertificationButton()//認証コードを仮定して次へ進むボタン
     {
