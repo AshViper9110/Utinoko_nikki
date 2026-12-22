@@ -39,8 +39,8 @@ public class SelectScript : MonoBehaviour
     }
 
     //Unity
-    [SerializeField] AudioClip SE;//SE
-    AudioSource audioSource;
+    public AudioClip _se01; AudioSource audioSource;//SE01_ボタン
+    AudioSource _audioSource;
 
     [SerializeField] InputField _InputMailField;//
     [SerializeField] Text _MailText;//
@@ -210,6 +210,8 @@ public class SelectScript : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        _audioSource = GetComponent<AudioSource>(); //Componentを取得
+
         apiClient = FindFirstObjectByType<GameApiClient>();
         if (apiClient == null) apiClient = gameObject.AddComponent<GameApiClient>();
         if (UserSession.IsReady) { GoMenu(); return; }
@@ -301,6 +303,7 @@ public class SelectScript : MonoBehaviour
         _DecisionName_Button_Text.text = "ログイン";
         _ERROR_TextL01.enabled = false;//エラーテキスト表示
 
+        _audioSource.PlayOneShot(_se01);//SE01を鳴らす
         Debug.Log(personSelect);
     }
     public void NewRegistrationButton()//新規登録ボタン
@@ -310,7 +313,7 @@ public class SelectScript : MonoBehaviour
         personSelectObject.SetActive(true);//N00.保護者側/高齢者側の選択画面
         _DecisionName_Button_Text.text = "新規登録";
 
-
+        _audioSource.PlayOneShot(_se01);//SEを鳴らす
         Debug.Log(personSelect);
     }
 
@@ -321,6 +324,7 @@ public class SelectScript : MonoBehaviour
         accountObject.SetActive(true);//L01.アカウントの入力画面
         _ERROR_TextL01.enabled = false;//エラーテキスト表示
 
+        _audioSource.PlayOneShot(_se01);//SEを鳴らす
         Debug.Log(personSelect);
     }
     public void FamilyButton()//保護者側ボタン
@@ -330,6 +334,7 @@ public class SelectScript : MonoBehaviour
         accountObject.SetActive(true);//L01.アカウントの入力画面
         _ERROR_TextL01.enabled = false;//エラーテキスト表示
 
+        _audioSource.PlayOneShot(_se01);//SEを鳴らす
         Debug.Log(personSelect);
     }
 
@@ -337,12 +342,18 @@ public class SelectScript : MonoBehaviour
     {
         personSelectObject.SetActive(false);//N00.保護者側/高齢者側の選択画面
         initialSelectObject.SetActive(true);//L00.ログイン/新規登録の選択画面
+
+        _audioSource.PlayOneShot(_se01);//SEを鳴らす
     }
 
     public void DecisionAccountButton()//アカウント決定ボタン
     {
+        _audioSource.PlayOneShot(_se01);//SEを鳴らす
+
         if (mail == null | mail == "")//記入なしの場合
         {
+            _audioSource.PlayOneShot(_se01);//SEを鳴らす
+
             _ERROR_TextL01.text = "メールアドレスを入力してください。";
             _ERROR_TextL01.enabled = true;//エラーテキスト表示
             //Debug.Log("mail を入力してください。");
@@ -391,6 +402,8 @@ public class SelectScript : MonoBehaviour
 
     public void ReturnAccountButton()//アカウントから戻るボタン
     {
+        _audioSource.PlayOneShot(_se01);//SEを鳴らす
+
         if (initialSelect == 1)//ログインの場合
         {
             accountObject.SetActive(false);//L01.アカウントの入力画面
@@ -402,10 +415,14 @@ public class SelectScript : MonoBehaviour
             personSelectObject.SetActive(true);//N00.保護者側/高齢者側の選択画面
         }
 
+        _audioSource.PlayOneShot(_se01);//SEを鳴らす
+
     }
 
     public void DecisionNameButton()//名前決定ボタン
     {
+        _audioSource.PlayOneShot(_se01);//SEを鳴らす
+
         // 名前の入力チェック
         if (personSelect == 1 && string.IsNullOrWhiteSpace(elderName))
         {
@@ -433,6 +450,8 @@ public class SelectScript : MonoBehaviour
         enterNameObject.SetActive(false);//N11.名前、決定/戻るの選択画面
         accountObject.SetActive(true);//L01.アカウントの入力画面
         _ERROR_TextL01.enabled = false;//エラーテキスト非表示
+
+        _audioSource.PlayOneShot(_se01);//SEを鳴らす
     }
 
     /*public void ReturnCertificationButton()//認証コードから戻るボタン
@@ -447,10 +466,15 @@ public class SelectScript : MonoBehaviour
     public void IssuanceCertificationButton()//認証コードを仮定して次へ進むボタン
     {
         RegisterElderUser();
+
+        _audioSource.PlayOneShot(_se01);//SEを鳴らす
+
     }
 
     public void DecisionCertificationButton()//認証コード決定ボタン
     {
+        _audioSource.PlayOneShot(_se01);//SEを鳴らす
+
         if (code == null | code == "")//記入なしの場合
         {
             _ERROR_TextN31.text = "認証コードを入力してください。";
@@ -478,10 +502,15 @@ public class SelectScript : MonoBehaviour
         confirmationSelectObject.SetActive(false);//N40.確認事項、決定/キャンセルの選択画面
         completionObject.SetActive(true);//L50.入力完了画面
         _TextL50.text = "新規登録が完了しました。";//L50.
+
+        _audioSource.PlayOneShot(_se01);//SEを鳴らす
+
     }
 
     public void CancelButton()//やり直すボタン
     {
+        _audioSource.PlayOneShot(_se01);//SEを鳴らす
+
         if (personSelect == 1)//高齢者側の場合
         {
             confirmationSelectObject.SetActive(false);//N40.確認事項、決定/キャンセルの選択画面
