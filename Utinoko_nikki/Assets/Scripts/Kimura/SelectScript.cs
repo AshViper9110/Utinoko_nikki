@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UI; // LegacyのUIコンポーネントを使うために必要
 using AquaGarden.Api;
 using UnityEngine.SceneManagement;
+//using UnityEditor.PackageManager;
 
 /// <summary>
 /// 画面を変化させるためのスクリプト
@@ -53,7 +54,7 @@ public class SelectScript : MonoBehaviour
 
     [SerializeField] GameObject initialSelectObject;//L00.ログイン/新規登録の選択画面
     [SerializeField] GameObject personSelectObject;//N00.保護者側/高齢者側の選択画面
-    [SerializeField] GameObject addressObject;//L01.アドレスの入力画面
+    [SerializeField] GameObject accountObject;//L01.アカウントの入力画面
 
     [SerializeField] GameObject enterNameObject;//L11.名前、決定/戻るの選択画面
     [SerializeField] GameObject issuanceCertificationObject;//N21.高齢者側の認証コード発行画面
@@ -225,7 +226,7 @@ public class SelectScript : MonoBehaviour
         initialSelectObject.SetActive(true);//L00.ログイン/新規登録の選択画面
         personSelectObject.SetActive(false);//N00.保護者側/高齢者側の選択画面
 
-        addressObject.SetActive(false);//L01.アドレスの入力画面
+        accountObject.SetActive(false);//L01.アカウントの入力画面
         _ERROR_TextL01.enabled = false;//エラーテキスト非表示
 
         enterNameObject.SetActive(false);//N11.名前、決定/戻るの選択画面
@@ -296,8 +297,9 @@ public class SelectScript : MonoBehaviour
     {
         initialSelectObject.SetActive(false);//L00.ログイン/新規登録の選択画面
         initialSelect = 1;
-        addressObject.SetActive(true);//L01.アドレスの入力画面
+        accountObject.SetActive(true);//L01.アカウントの入力画面
         _DecisionName_Button_Text.text = "ログイン";
+        _ERROR_TextL01.enabled = false;//エラーテキスト表示
 
         Debug.Log(personSelect);
     }
@@ -308,6 +310,7 @@ public class SelectScript : MonoBehaviour
         personSelectObject.SetActive(true);//N00.保護者側/高齢者側の選択画面
         _DecisionName_Button_Text.text = "新規登録";
 
+
         Debug.Log(personSelect);
     }
 
@@ -315,7 +318,8 @@ public class SelectScript : MonoBehaviour
     {
         personSelectObject.SetActive(false);//N00.保護者側/高齢者側の選択画面
         personSelect = 1;
-        addressObject.SetActive(true);//L01.アドレスの入力画面
+        accountObject.SetActive(true);//L01.アカウントの入力画面
+        _ERROR_TextL01.enabled = false;//エラーテキスト表示
 
         Debug.Log(personSelect);
     }
@@ -323,12 +327,19 @@ public class SelectScript : MonoBehaviour
     {
         personSelectObject.SetActive(false);//N00.保護者側/高齢者側の選択画面
         personSelect = 2;
-        addressObject.SetActive(true);//L01.アドレスの入力画面
+        accountObject.SetActive(true);//L01.アカウントの入力画面
+        _ERROR_TextL01.enabled = false;//エラーテキスト表示
 
         Debug.Log(personSelect);
     }
 
-    public void DecisionAddressButton()//アドレス決定ボタン
+    public void ReturnPersonButton()//高齢者｜保護者選択から戻るボタン
+    {
+        personSelectObject.SetActive(false);//N00.保護者側/高齢者側の選択画面
+        initialSelectObject.SetActive(true);//L00.ログイン/新規登録の選択画面
+    }
+
+    public void DecisionAccountButton()//アカウント決定ボタン
     {
         if (mail == null | mail == "")//記入なしの場合
         {
@@ -349,7 +360,7 @@ public class SelectScript : MonoBehaviour
 
         if (initialSelect == 1)//ログインの場合
         {
-            addressObject.SetActive(false);//L01.アドレスの入力画面
+            accountObject.SetActive(false);//L01.アカウントの入力画面
             completionObject.SetActive(true);//L50.入力完了画面
             _TextL50.text = "ログインが完了しました。";//L50.
 
@@ -360,7 +371,7 @@ public class SelectScript : MonoBehaviour
             {
                 _InputName_Text.text = "ゲーム内で使用する\nお名前を入力してください。";//N11.
 
-                addressObject.SetActive(false);//L01.アドレスの入力画面
+                accountObject.SetActive(false);//L01.アカウントの入力画面
                 enterNameObject.SetActive(true);//N11.名前、決定/戻るの選択画面
                 _ERROR_TextN11.enabled = false;//エラーテキスト非表示
 
@@ -369,11 +380,26 @@ public class SelectScript : MonoBehaviour
             {
                 _InputName_Text.text = "あなたのお名前を\nフルネームで入力してください。";//N11.
 
-                addressObject.SetActive(false);//L01.アドレスの入力画面
+                accountObject.SetActive(false);//L01.アカウントの入力画面
                 enterNameObject.SetActive(true);//N11.名前、決定/戻るの選択画面
                 _ERROR_TextN11.enabled = false;//エラーテキスト非表示
 
             }
+        }
+
+    }
+
+    public void ReturnAccountButton()//アカウントから戻るボタン
+    {
+        if (initialSelect == 1)//ログインの場合
+        {
+            accountObject.SetActive(false);//L01.アカウントの入力画面
+            initialSelectObject.SetActive(true);//L00.ログイン/新規登録の選択画面
+        }
+        if (initialSelect == 2)//新規登録の場合
+        {
+            accountObject.SetActive(false);//L01.アカウントの入力画面
+            personSelectObject.SetActive(true);//N00.保護者側/高齢者側の選択画面
         }
 
     }
@@ -405,14 +431,14 @@ public class SelectScript : MonoBehaviour
     public void ReturnNameButton()//名前から戻るボタン
     {
         enterNameObject.SetActive(false);//N11.名前、決定/戻るの選択画面
-        addressObject.SetActive(true);//L01.アドレスの入力画面
+        accountObject.SetActive(true);//L01.アカウントの入力画面
         _ERROR_TextL01.enabled = false;//エラーテキスト非表示
     }
 
     public void ReturnCertificationButton()//認証コードから戻るボタン
     {
         enterCertificationObject.SetActive(false);//N31.保護者側の認証コード入力選択画面
-        addressObject.SetActive(true);//L01.アドレスの入力画面
+        accountObject.SetActive(true);//L01.アカウントの入力画面
         _ERROR_TextL01.enabled = false;//エラーテキスト非表示
 
         Debug.Log(personSelect);
