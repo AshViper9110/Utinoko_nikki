@@ -226,3 +226,49 @@ Accept: application/json
     "elder_user_id": 1,
     "videos_id": 1
 }
+
+###コード発行
+POST http://localhost/api/elder-link-codes
+Content-Type: application/json
+Accept: application/json
+
+{
+    "elder_id": 2
+}
+
+###コード入力
+POST http://localhost/api/elder-link-codes/verify
+Content-Type: application/json
+Accept: application/json
+
+{
+    "link_code": "45148213",
+    "family_user_id": 1,
+    "relationship": "息子"
+}
+
+###申請受信状況確認
+GET http://localhost/api/family-link-requests?elder_id=2
+Accept: application/json
+
+###申請承認
+POST http://localhost/api/family-link-requests/1/approve
+Content-Type: application/json
+Accept: application/json
+
+{
+    "elder_id": 2
+}
+
+###申請拒否
+POST http://localhost/api/family-link-requests/1/reject
+Content-Type: application/json
+Accept: application/json
+
+{
+    "elder_id": 2
+}
+
+###コード承認状況確認
+GET http://localhost/api/family-link-requests/1/status?family_user_id=1
+Accept: application/json

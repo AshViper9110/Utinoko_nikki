@@ -51,3 +51,20 @@ Route::delete('/user-pets/{id}', [Controllers\UserPetContoroller::class, 'destro
 
 Route::get('/watch-logs', [Controllers\WatchLogContoroller::class, 'index']);
 Route::post('/watch-logs', [Controllers\WatchLogContoroller::class, 'store']);
+
+// 認証コード発行
+Route::post('/elder-link-codes', [Controllers\ElderLinkCodeController::class, 'store']);
+// 認証コード確認・家族ユーザー連携
+Route::post('/elder-link-codes/verify', [Controllers\ElderLinkCodeController::class, 'verify']);
+
+// 高齢者側：承認待ち一覧
+Route::get('/family-link-requests', [Controllers\ElderLinkCodeController::class, 'index']);
+
+// 高齢者側：承認
+Route::post('/family-link-requests/{id}/approve', [Controllers\ElderLinkCodeController::class, 'approve']);
+
+// 高齢者側：拒否
+Route::post('/family-link-requests/{id}/reject', [Controllers\ElderLinkCodeController::class, 'reject']);
+
+// 家族側：申請状況確認
+Route::get('/family-link-requests/{id}/status', [Controllers\ElderLinkCodeController::class, 'status']);
