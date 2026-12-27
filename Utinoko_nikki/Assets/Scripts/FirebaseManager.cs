@@ -60,6 +60,7 @@ public class FirebaseManager : MonoBehaviour
                     email, password)).User;
 
             Debug.Log($"V‹K“o˜^¬Œ÷ UID: {user.UserId}");
+            
 
             return true;
         }
