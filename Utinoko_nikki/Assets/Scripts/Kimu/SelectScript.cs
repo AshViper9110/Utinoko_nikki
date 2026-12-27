@@ -76,6 +76,7 @@ public class SelectScript : MonoBehaviour
 
     string mail = null;//入力したメールアドレス(Gmail)
     string pass = null;//入力したパスワード(password)
+    string firebase_uid = null;//作成されたuid
 
     string code = null;//入力した認証コード
 
@@ -92,7 +93,7 @@ public class SelectScript : MonoBehaviour
     {
         UserRegisterRequest request = new UserRegisterRequest();
         request.name = elderName;
-        request.firebase_uid = "elder_" + DeviceUid();
+        request.firebase_uid = firebase_uid;
         string json = JsonUtility.ToJson(request);
 
         apiClient.Post("elder-user", json,
@@ -346,58 +347,78 @@ public class SelectScript : MonoBehaviour
         _audioSource.PlayOneShot(_se01);//SEを鳴らす
     }
 
-    public void DecisionAccountButton()//アカウント決定ボタン
+    public async void DecisionAccountButton()//アカウント決定ボタン
     {
         _audioSource.PlayOneShot(_se01);//SEを鳴らす
 
-        if (mail == null | mail == "")//記入なしの場合
+        if (mail == null || mail == "")//メールアドレス未入力
         {
-            _audioSource.PlayOneShot(_se01);//SEを鳴らす
-
             _ERROR_TextL01.text = "メールアドレスを入力してください。";
-            _ERROR_TextL01.enabled = true;//エラーテキスト表示
-            //Debug.Log("mail を入力してください。");
-
+            _ERROR_TextL01.enabled = true;
             return;
         }
-        if (pass == null | pass == "")//記入なしの場合
+
+        if (pass == null || pass == "")//パスワード未入力
         {
             _ERROR_TextL01.text = "パスワードを入力してください。";
-            _ERROR_TextL01.enabled = true;//エラーテキスト表示
-            //Debug.Log("pass を入力してください。");
-
+            _ERROR_TextL01.enabled = true;
             return;
         }
+
+        // Firebase登録・ログイン
+        bool success = false;
 
         if (initialSelect == 1)//ログインの場合
         {
-            accountObject.SetActive(false);//L01.アカウントの入力画面
-            completionObject.SetActive(true);//L50.入力完了画面
-            _TextL50.text = "ログインが完了しました。";//L50.
+            success = await FirebaseManager.Instance.LoginUser(mail, pass);
 
+            if (success)
+            {
+                accountObject.SetActive(false);
+                completionObject.SetActive(true);
+                _TextL50.text = "ログインが完了しました。";
+            }
+            else
+            {
+                _ERROR_TextL01.text = "ログインに失敗しました。";
+                _ERROR_TextL01.enabled = true;
+            }
         }
-        if (initialSelect == 2)//新規登録の場合
+        else if (initialSelect == 2)//新規登録の場合
         {
-            if (personSelect == 1)//高齢者側の場合
+            success = await FirebaseManager.Instance.RegisterUser(mail, pass);
+
+            if (success)
             {
-                _InputName_Text.text = "ゲーム内で使用する\nお名前を入力してください。";//N11.
+                Debug.Log("登録テスト完了！");
+                // FirebaseのUIDを取得
+                firebase_uid = FirebaseManager.Instance.Auth.CurrentUser.UserId;
 
-                accountObject.SetActive(false);//L01.アカウントの入力画面
-                enterNameObject.SetActive(true);//N11.名前、決定/戻るの選択画面
-                _ERROR_TextN11.enabled = false;//エラーテキスト非表示
+                Debug.Log("Firebase UID：" + firebase_uid);
 
+                if (personSelect == 1)//高齢者側の場合
+                {
+                    _InputName_Text.text = "ゲーム内で使用する\nお名前を入力してください。";
+                }
+                else if (personSelect == 2)//保護者側の場合
+                {
+                    _InputName_Text.text = "あなたのお名前を\nフルネームで入力してください。";
+                }
+                else
+                {
+                    return;
+                }
+
+                accountObject.SetActive(false);
+                enterNameObject.SetActive(true);
+                _ERROR_TextN11.enabled = false;
             }
-            else if (personSelect == 2)//保護者側の場合
+            else
             {
-                _InputName_Text.text = "あなたのお名前を\nフルネームで入力してください。";//N11.
-
-                accountObject.SetActive(false);//L01.アカウントの入力画面
-                enterNameObject.SetActive(true);//N11.名前、決定/戻るの選択画面
-                _ERROR_TextN11.enabled = false;//エラーテキスト非表示
-
+                _ERROR_TextL01.text = "新規登録に失敗しました。";
+                _ERROR_TextL01.enabled = true;
             }
         }
-
     }
 
     public void ReturnAccountButton()//アカウントから戻るボタン
