@@ -791,7 +791,7 @@ GameObject:
   - component: {fileID: 90754251}
   - component: {fileID: 90754252}
   m_Layer: 0
-  m_Name: "\u9752\u7A7A\u5E83\u304C\u308B\u7267\u6B4C\u7684\u306A\u7530\u5712\u98A8\u666F_0"
+  m_Name: Back Ground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -806,7 +806,7 @@ Transform:
   m_GameObject: {fileID: 90754250}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -175, y: -310.75, z: 0}
   m_LocalScale: {x: 0.75, y: 0.75, z: 0.75}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -2070,7 +2070,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &477221313
 Transform:
   m_ObjectHideFlags: 0
@@ -3068,9 +3068,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 30ee3fc6bcd14b645863f633cb4a561f, type: 3}
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
     m_FontSize: 25
-    m_FontStyle: 0
+    m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 2
     m_MaxSize: 40
@@ -3933,7 +3933,7 @@ MonoBehaviour:
   m_FontData:
     m_Font: {fileID: 12800000, guid: 30ee3fc6bcd14b645863f633cb4a561f, type: 3}
     m_FontSize: 26
-    m_FontStyle: 0
+    m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 0
     m_MaxSize: 40
@@ -4910,7 +4910,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1354287310}
   m_Layer: 0
-  m_Name: Back Ground
+  m_Name: Back Ground Object
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4925,12 +4925,12 @@ Transform:
   m_GameObject: {fileID: 1354287309}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -175, y: -310.75, z: 0}
+  m_LocalPosition: {x: 175, y: 310.75, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 90754251}
-  m_Father: {fileID: 1557490219}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1369913481
 GameObject:
@@ -5395,9 +5395,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 30ee3fc6bcd14b645863f633cb4a561f, type: 3}
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
     m_FontSize: 25
-    m_FontStyle: 0
+    m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 2
     m_MaxSize: 40
@@ -5857,7 +5857,6 @@ RectTransform:
   m_Children:
   - {fileID: 1538075611}
   - {fileID: 925640933}
-  - {fileID: 1354287310}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -5935,8 +5934,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u9AD8\u9F62\u8005 \u307E\u305F\u306F \u4FDD\u8B77\u8005\u5074\u306E\u3000
-    \n\u304A\u540D\u524D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+  m_Text: "\u9AD8\u9F62\u8005 \u307E\u305F\u306F \u4FDD\u8B77\u8005\u306E\u3000 \n\u304A\u540D\u524D\u3092\u5165\u529B\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
 --- !u!222 &1643897372
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -7074,6 +7072,7 @@ MonoBehaviour:
   _CodeText: {fileID: 2123073800}
   _InputNameField: {fileID: 25743354}
   _NameText: {fileID: 1346042911}
+  BackGroundObject: {fileID: 1354287309}
   initialSelectObject: {fileID: 1457075551}
   personSelectObject: {fileID: 612341375}
   accountObject: {fileID: 477221312}
@@ -7246,7 +7245,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 30ee3fc6bcd14b645863f633cb4a561f, type: 3}
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
     m_FontSize: 25
     m_FontStyle: 1
     m_BestFit: 0
@@ -7308,6 +7307,7 @@ SceneRoots:
   m_Roots:
   - {fileID: 714837518}
   - {fileID: 1557490219}
+  - {fileID: 1354287310}
   - {fileID: 1249359615}
   - {fileID: 2115222795}
   - {fileID: 614419687}
