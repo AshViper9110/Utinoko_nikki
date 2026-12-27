@@ -52,6 +52,8 @@ public class SelectScript : MonoBehaviour
     [SerializeField] InputField _InputNameField;//名前入力(高齢者側/保護者側共通)
     [SerializeField] Text _NameText;//
 
+    [SerializeField] GameObject BackGroundObject;//背景
+
     [SerializeField] GameObject initialSelectObject;//L00.ログイン/新規登録の選択画面
     [SerializeField] GameObject personSelectObject;//N00.保護者側/高齢者側の選択画面
     [SerializeField] GameObject accountObject;//L01.アカウントの入力画面
@@ -225,6 +227,8 @@ public class SelectScript : MonoBehaviour
         familyName = null;//保護者側の名前
 
         personSelect = 0;//0=未設定/1=保護者側/2=高齢者側、判定
+
+        BackGroundObject.SetActive(true);//背景
 
         initialSelectObject.SetActive(true);//L00.ログイン/新規登録の選択画面
         personSelectObject.SetActive(false);//N00.保護者側/高齢者側の選択画面
